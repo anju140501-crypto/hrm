@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Attendance — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Admin Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+      <a href="employees.html" class="nav-item"><i class="fas fa-users"></i><span>Employees</span></a>
+      <a href="attendance.html" class="nav-item active"><i class="fas fa-calendar-check"></i><span>Attendance</span></a>
+      <a href="leave-admin.html" class="nav-item"><i class="fas fa-umbrella-beach"></i><span>Leave Management</span></a>
+      <div class="nav-section">Recruitment</div>
+      <a href="ats.html" class="nav-item"><i class="fas fa-robot"></i><span>ATS Tool</span></a>
+      <a href="job-descriptions.html" class="nav-item"><i class="fas fa-briefcase"></i><span>Job Descriptions</span></a>
+      <div class="nav-section">HR Operations</div>
+      <a href="onboarding.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Onboarding</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AD</div><div class="user-info"><div class="user-name sidebar-user-name">Admin</div><div class="user-role">Administrator</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="Search employees..."></div>
+      <div class="header-actions"><div class="user-menu"><div class="user-avatar-sm header-user-avatar">AD</div><div class="user-menu-info"><div class="user-menu-name header-user-name">Admin</div></div></div></div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div><div class="page-title">Attendance Management</div><div class="page-subtitle">Track and manage employee attendance with Teams integration</div></div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="exportAttendance()"><i class="fas fa-download"></i> Export Report</button>
+          <button class="btn btn-primary" onclick="generateMeetingLink()"><i class="fas fa-video"></i> Generate Teams Link</button>
+        </div>
+      </div>
+
+      <!-- Teams Integration Card -->
+      <div class="card mb-24" style="border-left:4px solid #5059C9;">
+        <div class="card-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div style="width:48px;height:48px;background:#5059C9;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;color:white;font-weight:900;flex-shrink:0;">T</div>
+              <div>
+                <div style="font-size:15px;font-weight:700;">Microsoft Teams Integration</div>
+                <div id="teams-status-text" style="font-size:13px;color:#9ca3af;">Connect Microsoft Teams to auto-track attendance from daily standups and check-in meetings.</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div id="teams-connected-badge" class="hidden teams-connected"><i class="fas fa-check-circle"></i> Teams Synced — Attendance Active</div>
+              <button id="teams-connect-btn" class="teams-btn" onclick="connectTeams()"><i class="fab fa-microsoft"></i> Connect Microsoft Teams</button>
+            </div>
+          </div>
+          <div id="teams-meeting-info" class="hidden mt-16" style="background:#f5f6f7;border-radius:8px;padding:14px;">
+            <div style="font-size:13px;font-weight:600;margin-bottom:8px;"><i class="fas fa-video" style="color:#5059C9;margin-right:6px;"></i>Today's Check-in Meeting</div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <code style="background:white;padding:6px 12px;border-radius:4px;border:1px solid #e5e7eb;font-size:12px;flex:1;" id="meeting-link-display">https://teams.microsoft.com/l/meetup-join/daily-checkin-2024-12-17</code>
+              <button class="btn btn-sm btn-secondary" onclick="copyMeetingLink()"><i class="fas fa-copy"></i> Copy</button>
+              <button class="btn btn-sm" style="background:#5059C9;color:white;" onclick="simulateCheckins()"><i class="fas fa-play"></i> Simulate Check-ins</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="kpi-grid mb-24">
+        <div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-user-check"></i></div><div><div class="kpi-value" id="a-present">8</div><div class="kpi-label">Present Today</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon red"><i class="fas fa-user-times"></i></div><div><div class="kpi-value" id="a-absent">1</div><div class="kpi-label">Absent Today</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon amber"><i class="fas fa-clock"></i></div><div><div class="kpi-value" id="a-late">2</div><div class="kpi-label">Late Arrivals</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon blue"><i class="fas fa-percent"></i></div><div><div class="kpi-value" id="a-rate">89%</div><div class="kpi-label">Monthly Rate</div></div></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('daily',this)">Daily View</button>
+        <button class="tab-btn" onclick="switchTab('calendar',this)">Calendar View</button>
+        <button class="tab-btn" onclick="switchTab('regularize',this)">Regularization Requests</button>
+      </div>
+
+      <!-- Daily View -->
+      <div class="tab-panel active" id="tab-daily">
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="card-title">Daily Attendance — <span id="today-date"></span></div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <input type="date" class="form-control" id="att-date" style="width:auto;" onchange="renderDailyTable()">
+              <select class="form-control" style="width:auto;" id="att-dept-filter" onchange="renderDailyTable()">
+                <option value="">All Departments</option>
+                <option>Engineering</option><option>Marketing</option><option>Finance</option><option>HR</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Employee</th><th>Department</th><th>Shift</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="daily-att-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calendar View -->
+      <div class="tab-panel" id="tab-calendar">
+        <div class="grid-cols-2-1">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Attendance Calendar — December 2024</div>
+              <div style="display:flex;gap:8px;">
+                <select class="form-control" style="width:auto;" id="cal-emp-select" onchange="renderCalendar()">
+                  <option value="">Select Employee</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-body">
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;font-size:12px;">
+                <span><i class="fas fa-circle" style="color:#00D084;font-size:8px;"></i> Present</span>
+                <span><i class="fas fa-circle" style="color:#FF5733;font-size:8px;"></i> Absent</span>
+                <span><i class="fas fa-circle" style="color:#0A6ED1;font-size:8px;"></i> Leave</span>
+                <span><i class="fas fa-circle" style="color:#F0AB00;font-size:8px;"></i> Half-day</span>
+                <span><i class="fas fa-circle" style="color:#6B3FA0;font-size:8px;"></i> Holiday</span>
+              </div>
+              <div class="calendar-grid" id="calendar-grid">
+                <div class="cal-day-header">Sun</div><div class="cal-day-header">Mon</div><div class="cal-day-header">Tue</div>
+                <div class="cal-day-header">Wed</div><div class="cal-day-header">Thu</div><div class="cal-day-header">Fri</div><div class="cal-day-header">Sat</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Monthly Summary</div></div>
+            <div class="card-body" id="monthly-summary"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regularization -->
+      <div class="tab-panel" id="tab-regularize">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Pending Regularization Requests</div></div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Employee</th><th>Date</th><th>Reason</th><th>Requested Time</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><div class="emp-cell"><div class="emp-avatar">MA</div><div><div class="emp-name">Mohammed Ali</div><div class="emp-id">EMP-2024-0005</div></div></div></td>
+                    <td>Dec 12, 2024</td>
+                    <td>Was in client meeting, forgot to check in</td>
+                    <td>09:30 — 18:30</td>
+                    <td><span class="badge-status badge-pending">Pending</span></td>
+                    <td>
+                      <div class="btn-group">
+                        <button class="btn btn-xs btn-success" onclick="approveRegularize(this)"><i class="fas fa-check"></i> Approve</button>
+                        <button class="btn btn-xs btn-danger" onclick="rejectRegularize(this)"><i class="fas fa-times"></i> Reject</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Teams Modal -->
+<div class="modal-overlay hidden" id="teams-modal">
+  <div class="modal modal-sm">
+    <div class="modal-header"><div class="modal-title" style="display:flex;align-items:center;gap:8px;"><span style="color:#5059C9;">T</span> Sign in to Microsoft Teams</div><button class="modal-close" onclick="document.getElementById('teams-modal').classList.add('hidden')">×</button></div>
+    <div class="modal-body">
+      <div style="text-align:center;padding:12px 0 20px;"><div style="font-size:48px;margin-bottom:12px;">🔷</div><div style="font-size:15px;font-weight:700;margin-bottom:6px;">Microsoft Teams</div><div style="font-size:13px;color:#9ca3af;margin-bottom:24px;">Connect your Teams account to enable automatic attendance tracking</div></div>
+      <div class="form-group"><label class="form-label">Microsoft Account Email</label><input type="email" class="form-control" value="admin@hrconnect.onmicrosoft.com"></div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-control" value="••••••••"></div>
+      <div class="alert alert-info"><i class="fas fa-shield-alt"></i> Your credentials are secured via Microsoft OAuth 2.0</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('teams-modal').classList.add('hidden')">Cancel</button>
+      <button class="btn" style="background:#5059C9;color:white;" onclick="teamsAuthSuccess()"><i class="fab fa-microsoft"></i> Authorize Teams Access</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.requireAdmin(); renderUserInfo();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('att-date').value = today;
+  renderDailyTable();
+  // Populate employee select for calendar
+  const sel = document.getElementById('cal-emp-select');
+  getEmployees().forEach(e => { const opt = document.createElement('option'); opt.value=e.id; opt.textContent=e.name; sel.appendChild(opt); });
+  renderCalendar();
+});
+
+function renderDailyTable() {
+  const emps = getEmployees();
+  const dept = document.getElementById('att-dept-filter').value;
+  const filtered = dept ? emps.filter(e=>e.department===dept) : emps;
+  const shifts = ['Morning (08:00-17:00)','General (09:00-18:00)','Evening (14:00-23:00)'];
+  const statuses = ['present','present','present','present','present','absent','leave','present','halfday','present'];
+  const tbody = document.getElementById('daily-att-table');
+  tbody.innerHTML = filtered.map((e,i) => {
+    const st = e.status==='leave' ? 'leave' : statuses[i%statuses.length];
+    const checkin = st==='present'||st==='halfday' ? `09:${Math.floor(Math.random()*45).toString().padStart(2,'0')}` : null;
+    const checkout = st==='present' ? `18:${Math.floor(Math.random()*30).toString().padStart(2,'0')}` : null;
+    const hrs = checkin && checkout ? '9h 00m' : checkin ? 'In progress' : '-';
+    const isLate = checkin && checkin > '09:15';
+    return `<tr>
+      <td><div class="emp-cell"><div class="emp-avatar" style="background:#0A6ED1;">${e.photo}</div><div><div class="emp-name">${e.name}</div><div class="emp-id">${e.id}</div></div></div></td>
+      <td><span class="chip chip-blue">${e.department}</span></td>
+      <td style="font-size:12px;">General</td>
+      <td class="text-mono" style="font-size:13px;color:${isLate?'#F0AB00':'#00a067'};">${checkin||'—'}${isLate?' <span class="badge-status badge-pending" style="font-size:10px;margin-left:4px;">Late</span>':''}</td>
+      <td class="text-mono" style="font-size:13px;">${checkout||'—'}</td>
+      <td class="text-mono fw-600">${hrs}</td>
+      <td><span class="badge-status ${st==='present'?'badge-active':st==='leave'?'badge-leave':st==='halfday'?'badge-pending':'badge-inactive'}">
+        ${st==='present'?'Present':st==='leave'?'On Leave':st==='halfday'?'Half-day':'Absent'}
+      </span></td>
+      <td><button class="btn btn-xs btn-secondary" onclick="markManual('${e.id}')"><i class="fas fa-edit"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCalendar() {
+  const empId = document.getElementById('cal-emp-select').value;
+  const grid = document.getElementById('calendar-grid');
+  const dayHeaders = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-header">${d}</div>`).join('');
+  const firstDay = new Date(2024, 11, 1).getDay();
+  const daysInMonth = 31;
+  let cells = dayHeaders;
+  for(let i=0;i<firstDay;i++) cells += '<div class="cal-day other-month"></div>';
+  const holidays = getHolidays ? getHolidays() : [];
+  for(let d=1;d<=daysInMonth;d++){
+    const date = new Date(2024,11,d);
+    const dow = date.getDay();
+    const dateStr = `2024-12-${String(d).padStart(2,'0')}`;
+    let cls = 'cal-day';
+    let title = '';
+    if(d===17) cls += ' today';
+    if(dow===0||dow===6) cls += ' absent';
+    else if(empId && d<=17) {
+      const r = Math.random();
+      cls += r<0.75?' present':r<0.85?' absent':r<0.92?' leave':' halfday';
+    }
+    cells += `<div class="${cls}" title="${title}">${d}</div>`;
+  }
+  grid.innerHTML = cells;
+  renderMonthlySummary(empId);
+}
+
+function renderMonthlySummary(empId) {
+  const workDays = 17, present = Math.floor(workDays*0.88), absent = Math.floor(workDays*0.05), leave = workDays-present-absent;
+  document.getElementById('monthly-summary').innerHTML = `
+    <div class="stat-row"><span class="stat-label">Working Days</span><span class="stat-value">${workDays}</span></div>
+    <div class="stat-row"><span class="stat-label">Present</span><span class="stat-value" style="color:#00a067;">${present}</span></div>
+    <div class="stat-row"><span class="stat-label">Absent</span><span class="stat-value" style="color:#cc4425;">${absent}</span></div>
+    <div class="stat-row"><span class="stat-label">On Leave</span><span class="stat-value" style="color:#0A6ED1;">${leave}</span></div>
+    <div class="stat-row"><span class="stat-label">Attendance %</span><span class="stat-value" style="color:#0A6ED1;">${Math.round(present/workDays*100)}%</span></div>
+    <div class="divider"></div>
+    <div class="stat-row"><span class="stat-label">Avg Check-in</span><span class="stat-value text-mono">09:08</span></div>
+    <div class="stat-row"><span class="stat-label">Avg Check-out</span><span class="stat-value text-mono">18:22</span></div>
+    <div class="stat-row"><span class="stat-label">Total Hours</span><span class="stat-value text-mono">145h 30m</span></div>`;
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+function connectTeams() { document.getElementById('teams-modal').classList.remove('hidden'); }
+function teamsAuthSuccess() {
+  document.getElementById('teams-modal').classList.add('hidden');
+  document.getElementById('teams-connect-btn').classList.add('hidden');
+  document.getElementById('teams-connected-badge').classList.remove('hidden');
+  document.getElementById('teams-meeting-info').classList.remove('hidden');
+  document.getElementById('teams-status-text').textContent = 'Teams connected. Attendance is being auto-synced from daily standup meetings.';
+  showToast('Microsoft Teams connected! Attendance sync is now active.','success');
+}
+
+function generateMeetingLink() {
+  const today = new Date().toISOString().split('T')[0];
+  const link = `https://teams.microsoft.com/l/meetup-join/hrconnect-daily-${today}`;
+  document.getElementById('meeting-link-display').textContent = link;
+  document.getElementById('teams-meeting-info').classList.remove('hidden');
+  showToast('Teams meeting link generated for today!','success');
+}
+
+function copyMeetingLink() {
+  const link = document.getElementById('meeting-link-display').textContent;
+  navigator.clipboard.writeText(link).then(()=>showToast('Link copied to clipboard!','success'));
+}
+
+function simulateCheckins() {
+  showToast('Simulating Teams check-ins... 8 employees marked Present','success');
+  renderDailyTable();
+}
+
+function markManual(id) { showToast('Manual attendance entry saved','success'); }
+function approveRegularize(btn) { btn.closest('tr').querySelector('.badge-status').className='badge-status badge-approved'; btn.closest('.btn-group').innerHTML='<span style="color:#00a067;font-size:12px;">✓ Approved</span>'; showToast('Regularization approved','success'); }
+function rejectRegularize(btn) { btn.closest('tr').querySelector('.badge-status').className='badge-status badge-rejected'; btn.closest('.btn-group').innerHTML='<span style="color:#cc4425;font-size:12px;">✗ Rejected</span>'; showToast('Regularization rejected','error'); }
+
+function exportAttendance() {
+  showToast('Attendance report exported successfully','success');
+}
+
+function getHolidays() { return JSON.parse(localStorage.getItem('hr_holidays')||'[]'); }
+</script>
+</body>
+</html>

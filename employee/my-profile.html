@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>My Profile — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Employee Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">My Space</div>
+      <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>My Dashboard</span></a>
+      <a href="my-attendance.html" class="nav-item"><i class="fas fa-calendar-check"></i><span>My Attendance</span></a>
+      <a href="apply-leave.html" class="nav-item"><i class="fas fa-umbrella-beach"></i><span>Leave</span></a>
+      <a href="my-profile.html" class="nav-item active"><i class="fas fa-user-circle"></i><span>My Profile</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AS</div><div class="user-info"><div class="user-name sidebar-user-name">Arjun Sharma</div><div class="user-role">Employee</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input placeholder="Search..."></div>
+      <div class="header-actions"><div class="user-menu"><div class="user-avatar-sm header-user-avatar">AS</div><div class="user-menu-info"><div class="user-menu-name header-user-name">Arjun Sharma</div></div></div></div>
+    </header>
+    <div class="page-content">
+      <div class="page-header">
+        <div><div class="page-title">My Profile</div><div class="page-subtitle">View and update your personal information</div></div>
+        <button class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> Save Changes</button>
+      </div>
+
+      <!-- Profile Header -->
+      <div class="card mb-24">
+        <div class="profile-header">
+          <div class="profile-avatar-lg" id="profile-avatar">AS</div>
+          <div>
+            <div class="profile-name" id="profile-name">Arjun Sharma</div>
+            <div class="profile-designation" id="profile-designation">Senior Developer</div>
+            <div class="profile-dept"><i class="fas fa-building" style="margin-right:4px;"></i><span id="profile-dept">Engineering</span> &nbsp;·&nbsp; <i class="fas fa-map-marker-alt" style="margin-right:4px;"></i><span id="profile-location">Chennai</span></div>
+          </div>
+          <div style="margin-left:auto;text-align:right;">
+            <div style="font-size:12px;opacity:0.7;">Employee ID</div>
+            <div id="profile-empid" style="font-family:'IBM Plex Mono';font-size:18px;font-weight:700;">EMP-2024-0001</div>
+            <div style="font-size:12px;opacity:0.7;margin-top:6px;">Joined</div>
+            <div id="profile-joining" style="font-size:14px;font-weight:600;">01 Mar 2022</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('personal',this)">Personal Info</button>
+        <button class="tab-btn" onclick="switchTab('work',this)">Work Details</button>
+        <button class="tab-btn" onclick="switchTab('bank',this)">Bank & Tax</button>
+        <button class="tab-btn" onclick="switchTab('docs',this)">Documents</button>
+      </div>
+
+      <!-- Personal Info Tab -->
+      <div class="tab-panel active" id="tab-personal">
+        <div class="card">
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-control" id="p-name" value="Arjun Sharma" readonly style="background:#f3f4f6;"></div>
+              <div class="form-group"><label class="form-label">Date of Birth</label><input type="text" class="form-control" value="15 Apr 1992" readonly style="background:#f3f4f6;"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Gender</label><input type="text" class="form-control" value="Male" readonly style="background:#f3f4f6;"></div>
+              <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" class="form-control" id="p-phone" value="9876543210"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Personal Email</label><input type="email" class="form-control" id="p-email" value="arjun.s@gmail.com"></div>
+              <div class="form-group"><label class="form-label">Work Email</label><input type="email" class="form-control" value="arjun.sharma@hrconnect.pro" readonly style="background:#f3f4f6;"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Residential Address</label><textarea class="form-control" id="p-address" rows="2">42, Anna Nagar, Chennai, Tamil Nadu - 600040</textarea></div>
+            <div class="divider"></div>
+            <div class="section-title">Emergency Contact</div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Contact Name</label><input type="text" class="form-control" id="p-ec-name" value="Meena Sharma (Spouse)"></div>
+              <div class="form-group"><label class="form-label">Contact Phone</label><input type="tel" class="form-control" id="p-ec-phone" value="9876543220"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Work Details Tab -->
+      <div class="tab-panel" id="tab-work">
+        <div class="card">
+          <div class="card-body">
+            <div class="grid-2">
+              <div>
+                <div class="section-title">Work Information</div>
+                <div class="stat-row"><span class="stat-label">Employee ID</span><span class="stat-value text-mono">EMP-2024-0001</span></div>
+                <div class="stat-row"><span class="stat-label">Department</span><span class="stat-value">Engineering</span></div>
+                <div class="stat-row"><span class="stat-label">Designation</span><span class="stat-value">Senior Developer</span></div>
+                <div class="stat-row"><span class="stat-label">Reporting Manager</span><span class="stat-value">Priya Nair</span></div>
+                <div class="stat-row"><span class="stat-label">Work Location</span><span class="stat-value">Chennai</span></div>
+                <div class="stat-row"><span class="stat-label">Employee Type</span><span class="stat-value">Full-time</span></div>
+                <div class="stat-row"><span class="stat-label">Date of Joining</span><span class="stat-value">01 Mar 2022</span></div>
+                <div class="stat-row"><span class="stat-label">Work Email</span><span class="stat-value">arjun.sharma@hrconnect.pro</span></div>
+              </div>
+              <div>
+                <div class="section-title">Leave Balances</div>
+                <div id="work-leave-balance"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bank & Tax Tab -->
+      <div class="tab-panel" id="tab-bank">
+        <div class="card">
+          <div class="card-body">
+            <div class="alert alert-info mb-16"><i class="fas fa-shield-alt"></i> Sensitive information. Changes require HR approval and verification.</div>
+            <div class="section-title">Bank Details</div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Bank Name</label><input type="text" class="form-control" value="HDFC Bank"></div>
+              <div class="form-group"><label class="form-label">Account Number</label><input type="text" class="form-control" value="••••••••1234" readonly style="background:#f3f4f6;"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">IFSC Code</label><input type="text" class="form-control" value="HDFC0001234"></div>
+              <div class="form-group"><label class="form-label">Branch</label><input type="text" class="form-control" value="Anna Nagar, Chennai"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="section-title">Tax & Compliance</div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">PAN Number</label><input type="text" class="form-control" value="ABCPS1234F" readonly style="background:#f3f4f6;"></div>
+              <div class="form-group"><label class="form-label">PF Number</label><input type="text" class="form-control" value="TN/12345/001" readonly style="background:#f3f4f6;"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">UAN Number</label><input type="text" class="form-control" value="100987654321" readonly style="background:#f3f4f6;"></div>
+              <div class="form-group"><label class="form-label">ESI Number</label><input type="text" class="form-control" value="Not Applicable" readonly style="background:#f3f4f6;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents Tab -->
+      <div class="tab-panel" id="tab-docs">
+        <div class="card">
+          <div class="card-body">
+            <div class="section-title">My Documents</div>
+            <div id="doc-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const session = Auth.requireEmployee();
+  renderUserInfo();
+  const emp = session.user;
+  if(emp.name) {
+    document.getElementById('profile-name').textContent = emp.name;
+    document.getElementById('profile-avatar').textContent = emp.photo || getInitials(emp.name);
+    document.getElementById('profile-designation').textContent = emp.designation || '';
+    document.getElementById('profile-dept').textContent = emp.department || '';
+    document.getElementById('profile-location').textContent = emp.location || '';
+    document.getElementById('profile-empid').textContent = emp.id || '';
+    document.getElementById('profile-joining').textContent = formatDate(emp.joining);
+  }
+  renderLeaveBalanceSection(emp.id||'EMP-2024-0001');
+  renderDocs();
+});
+
+function renderLeaveBalanceSection(empId) {
+  const bal = getLeaveBalance(empId);
+  const types = [{k:'AL',label:'Annual'},{k:'SL',label:'Sick'},{k:'CL',label:'Casual'},{k:'CO',label:'Comp Off'}];
+  document.getElementById('work-leave-balance').innerHTML = types.map(t => {
+    const b = bal[t.k]||{total:10,used:2};
+    return `<div class="stat-row"><span class="stat-label">${t.label} Leave</span><span class="stat-value text-mono">${b.total-b.used}/${b.total}</span></div>`;
+  }).join('');
+}
+
+function renderDocs() {
+  const docs = [
+    { name:'Offer Letter', date:'01 Mar 2022', type:'PDF' },
+    { name:'Increment Letter 2023', date:'01 Apr 2023', type:'PDF' },
+    { name:'Increment Letter 2024', date:'01 Apr 2024', type:'PDF' },
+    { name:'Salary Slip — Nov 2024', date:'30 Nov 2024', type:'PDF' },
+    { name:'Form 16 — FY 2023-24', date:'15 Jun 2024', type:'PDF' }
+  ];
+  document.getElementById('doc-list').innerHTML = docs.map(d=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f3f4f6;">
+      <div style="width:36px;height:36px;background:#fee2e2;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-file-pdf" style="color:#dc2626;font-size:16px;"></i></div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${d.name}</div><div style="font-size:11px;color:#9ca3af;">${d.type} · ${d.date}</div></div>
+      <button class="btn btn-sm btn-secondary" onclick="showToast('Downloading ${d.name}...','success')"><i class="fas fa-download"></i></button>
+    </div>`).join('');
+}
+
+function saveProfile() {
+  showToast('Profile updated successfully! Changes pending HR review.','success');
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); document.getElementById('tab-'+tab).classList.add('active');
+}
+</script>
+</body>
+</html>

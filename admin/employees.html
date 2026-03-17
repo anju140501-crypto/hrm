@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employees — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Admin Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+      <a href="employees.html" class="nav-item active"><i class="fas fa-users"></i><span>Employees</span></a>
+      <a href="attendance.html" class="nav-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a>
+      <a href="leave-admin.html" class="nav-item"><i class="fas fa-umbrella-beach"></i><span>Leave Management</span></a>
+      <div class="nav-section">Recruitment</div>
+      <a href="ats.html" class="nav-item"><i class="fas fa-robot"></i><span>ATS Tool</span></a>
+      <a href="job-descriptions.html" class="nav-item"><i class="fas fa-briefcase"></i><span>Job Descriptions</span></a>
+      <div class="nav-section">HR Operations</div>
+      <a href="onboarding.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Onboarding</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AD</div><div class="user-info"><div class="user-name sidebar-user-name">Admin</div><div class="user-role">Administrator</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="Search employees..." id="search-input" oninput="filterEmployees()"></div>
+      <div class="header-actions">
+        <div class="user-menu"><div class="user-avatar-sm header-user-avatar">AD</div><div class="user-menu-info"><div class="user-menu-name header-user-name">Admin</div><div class="user-menu-role">Administrator</div></div></div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div><div class="page-title">Employee Management</div><div class="page-subtitle">Manage your workforce — <span id="emp-count">0</span> employees</div></div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="exportCSV()"><i class="fas fa-download"></i> Export CSV</button>
+          <button class="btn btn-primary" onclick="openAddModal()"><i class="fas fa-user-plus"></i> Add Employee</button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card mb-24">
+        <div class="card-body" style="padding:16px 20px;">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <select class="form-control" style="width:auto;" id="filter-dept" onchange="filterEmployees()">
+              <option value="">All Departments</option>
+              <option>Engineering</option><option>Marketing</option><option>Finance</option><option>HR</option>
+            </select>
+            <select class="form-control" style="width:auto;" id="filter-status" onchange="filterEmployees()">
+              <option value="">All Status</option>
+              <option value="active">Active</option><option value="inactive">Inactive</option><option value="leave">On Leave</option>
+            </select>
+            <select class="form-control" style="width:auto;" id="filter-type" onchange="filterEmployees()">
+              <option value="">All Types</option>
+              <option>Full-time</option><option>Part-time</option><option>Contract</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="clearFilters()"><i class="fas fa-times"></i> Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employee Table -->
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr>
+                <th><input type="checkbox" id="select-all" onchange="toggleSelectAll(this)"></th>
+                <th>Employee</th><th>Department</th><th>Designation</th><th>Location</th><th>Type</th><th>Joining</th><th>Status</th><th>Actions</th>
+              </tr></thead>
+              <tbody id="emp-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Employee Modal (Multi-Step) -->
+<div class="modal-overlay hidden" id="add-modal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-step-title">Add New Employee — Personal Information</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="step-indicator" id="step-indicator">
+        <div class="step-item active" id="step-1-ind"><div class="step-dot">1</div><div class="step-label">Personal</div></div>
+        <div class="step-item" id="step-2-ind"><div class="step-dot">2</div><div class="step-label">Work Info</div></div>
+        <div class="step-item" id="step-3-ind"><div class="step-dot">3</div><div class="step-label">Compensation</div></div>
+        <div class="step-item" id="step-4-ind"><div class="step-dot">4</div><div class="step-label">Documents</div></div>
+      </div>
+
+      <!-- Step 1: Personal -->
+      <div class="step-panel active" id="step-panel-1">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Full Name *</label><input type="text" class="form-control" id="f-name" placeholder="e.g. Arjun Sharma"></div>
+          <div class="form-group"><label class="form-label">Employee ID</label><input type="text" class="form-control" id="f-empid" readonly style="background:#f3f4f6;"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Date of Birth *</label><input type="date" class="form-control" id="f-dob"></div>
+          <div class="form-group"><label class="form-label">Gender *</label><select class="form-control" id="f-gender"><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Phone Number *</label><input type="tel" class="form-control" id="f-phone" placeholder="10-digit mobile number"></div>
+          <div class="form-group"><label class="form-label">Personal Email *</label><input type="email" class="form-control" id="f-pemail" placeholder="personal@email.com"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Address</label><textarea class="form-control" id="f-address" rows="2" placeholder="Full residential address"></textarea></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Emergency Contact Name</label><input type="text" class="form-control" id="f-ec-name" placeholder="Name"></div>
+          <div class="form-group"><label class="form-label">Emergency Contact Phone</label><input type="tel" class="form-control" id="f-ec-phone" placeholder="Phone"></div>
+        </div>
+      </div>
+
+      <!-- Step 2: Work -->
+      <div class="step-panel" id="step-panel-2">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Department *</label>
+            <select class="form-control" id="f-dept"><option>Engineering</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Operations</option><option>Sales</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Designation *</label><input type="text" class="form-control" id="f-designation" placeholder="e.g. Senior Developer"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Reporting Manager</label><select class="form-control" id="f-manager"></select></div>
+          <div class="form-group"><label class="form-label">Work Location *</label>
+            <select class="form-control" id="f-location"><option>Chennai</option><option>Mumbai</option><option>Bangalore</option><option>Hyderabad</option><option>Delhi</option><option>Pune</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Employee Type *</label>
+            <select class="form-control" id="f-type"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Intern</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Date of Joining *</label><input type="date" class="form-control" id="f-joining"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Probation End Date</label><input type="date" class="form-control" id="f-probation"></div>
+          <div class="form-group"><label class="form-label">Work Email (Auto)</label><input type="text" class="form-control" id="f-wemail" readonly style="background:#f3f4f6;"></div>
+        </div>
+      </div>
+
+      <!-- Step 3: Compensation -->
+      <div class="step-panel" id="step-panel-3">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Salary Grade</label>
+            <select class="form-control" id="f-grade"><option>L1 — Trainee</option><option>L2 — Junior</option><option>L3 — Mid-Level</option><option>L4 — Senior</option><option>L5 — Lead</option><option>L6 — Manager</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Basic Salary (₹/month) *</label><input type="number" class="form-control" id="f-salary" placeholder="e.g. 50000"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">HRA (₹)</label><input type="number" class="form-control" id="f-hra" placeholder="e.g. 15000"></div>
+          <div class="form-group"><label class="form-label">Other Allowances (₹)</label><input type="number" class="form-control" id="f-allow" placeholder="e.g. 5000"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Bank Account Number</label><input type="text" class="form-control" id="f-bank" placeholder="Account number"></div>
+          <div class="form-group"><label class="form-label">IFSC Code</label><input type="text" class="form-control" id="f-ifsc" placeholder="e.g. HDFC0001234"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">PAN Number</label><input type="text" class="form-control" id="f-pan" placeholder="ABCDE1234F"></div>
+          <div class="form-group"><label class="form-label">PF Number</label><input type="text" class="form-control" id="f-pf" placeholder="PF number"></div>
+        </div>
+      </div>
+
+      <!-- Step 4: Documents -->
+      <div class="step-panel" id="step-panel-4">
+        <div class="alert alert-info"><i class="fas fa-info-circle"></i> Upload the following documents. All uploads are securely stored (PDF, JPG, PNG — max 5MB each).</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Offer Letter</label><div class="upload-area" onclick="this.querySelector('input').click()"><div class="upload-icon"><i class="fas fa-file-contract"></i></div><div class="upload-text">Click to upload PDF</div><input type="file" accept=".pdf,.doc,.docx" style="display:none" onchange="handleUpload(this,'offer-label')"></div><small id="offer-label" class="text-muted text-xs mt-4"></small></div>
+          <div class="form-group"><label class="form-label">ID Proof (Aadhaar/Passport)</label><div class="upload-area" onclick="this.querySelector('input').click()"><div class="upload-icon"><i class="fas fa-id-card"></i></div><div class="upload-text">Click to upload</div><input type="file" accept=".pdf,.jpg,.png" style="display:none" onchange="handleUpload(this,'id-label')"></div><small id="id-label" class="text-muted text-xs mt-4"></small></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Educational Certificates</label><div class="upload-area" onclick="this.querySelector('input').click()"><div class="upload-icon"><i class="fas fa-graduation-cap"></i></div><div class="upload-text">Click to upload</div><input type="file" accept=".pdf,.jpg,.png" style="display:none" onchange="handleUpload(this,'edu-label')"></div><small id="edu-label" class="text-muted text-xs mt-4"></small></div>
+          <div class="form-group"><label class="form-label">Experience Letters</label><div class="upload-area" onclick="this.querySelector('input').click()"><div class="upload-icon"><i class="fas fa-file-alt"></i></div><div class="upload-text">Click to upload</div><input type="file" accept=".pdf" style="display:none" onchange="handleUpload(this,'exp-label')"></div><small id="exp-label" class="text-muted text-xs mt-4"></small></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="prev-btn" onclick="prevStep()" style="display:none;"><i class="fas fa-arrow-left"></i> Previous</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="next-btn" onclick="nextStep()">Next <i class="fas fa-arrow-right"></i></button>
+      <button class="btn btn-success hidden" id="submit-btn" onclick="submitEmployee()"><i class="fas fa-check"></i> Create Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Profile Modal -->
+<div class="modal-overlay hidden" id="view-modal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title">Employee Profile</div><button class="modal-close" onclick="document.getElementById('view-modal').classList.add('hidden')">×</button></div>
+    <div class="modal-body" id="view-modal-body" style="padding:0;"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="document.getElementById('view-modal').classList.add('hidden')">Close</button></div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+let currentStep = 1;
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.requireAdmin(); renderUserInfo(); renderTable(getEmployees());
+  document.getElementById('f-empid').value = generateEmpId();
+  flatpickr('#f-dob',{}); flatpickr('#f-joining',{}); flatpickr('#f-probation',{});
+  const managers = getEmployees().map(e => `<option>${e.name}</option>`).join('');
+  document.getElementById('f-manager').innerHTML = '<option>—</option>' + managers;
+  document.getElementById('f-name').addEventListener('input', autoFillWorkEmail);
+  document.getElementById('f-joining').addEventListener('change', autoProbation);
+});
+
+function autoFillWorkEmail() {
+  const name = document.getElementById('f-name').value.toLowerCase().replace(/\s+/g,'.');
+  if (name) document.getElementById('f-wemail').value = `${name}@hrconnect.pro`;
+}
+function autoProbation() {
+  const joining = document.getElementById('f-joining').value;
+  if (joining) {
+    const d = new Date(joining); d.setMonth(d.getMonth()+6);
+    document.getElementById('f-probation').value = d.toISOString().split('T')[0];
+  }
+}
+
+function renderTable(emps) {
+  document.getElementById('emp-count').textContent = emps.length;
+  const tbody = document.getElementById('emp-table-body');
+  tbody.innerHTML = emps.map(e => `
+    <tr>
+      <td><input type="checkbox" class="emp-checkbox" value="${e.id}"></td>
+      <td><div class="emp-cell">
+        <div class="emp-avatar" style="background:${deptColor(e.department)};">${e.photo||getInitials(e.name)}</div>
+        <div><div class="emp-name">${e.name}</div><div class="emp-id">${e.id}</div></div>
+      </div></td>
+      <td><span class="chip chip-blue">${e.department}</span></td>
+      <td>${e.designation}</td>
+      <td><i class="fas fa-map-marker-alt" style="color:#9ca3af;margin-right:4px;font-size:11px;"></i>${e.location}</td>
+      <td><span class="chip ${e.type==='Full-time'?'chip-green':'chip-gray'}">${e.type}</span></td>
+      <td class="text-sm">${formatDate(e.joining)}</td>
+      <td><span class="badge-status ${e.status==='active'?'badge-active':e.status==='leave'?'badge-leave':'badge-inactive'}">
+        <i class="fas fa-circle" style="font-size:6px;"></i> ${e.status==='active'?'Active':e.status==='leave'?'On Leave':'Inactive'}
+      </span></td>
+      <td>
+        <div class="btn-group">
+          <button class="btn btn-xs btn-secondary" onclick="viewEmployee('${e.id}')" title="View"><i class="fas fa-eye"></i></button>
+          <button class="btn btn-xs btn-secondary" onclick="editEmployee('${e.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-xs ${e.status==='active'?'btn-warning':'btn-success'}" onclick="toggleStatus('${e.id}')" title="${e.status==='active'?'Deactivate':'Activate'}">
+            <i class="fas ${e.status==='active'?'fa-user-slash':'fa-user-check'}"></i>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;padding:30px;color:#9ca3af;">No employees found</td></tr>';
+}
+
+function deptColor(dept) {
+  const c = {Engineering:'#0A6ED1',Marketing:'#00D084',Finance:'#F0AB00',HR:'#6B3FA0',Operations:'#FF5733',Sales:'#354A5E'};
+  return c[dept]||'#354A5E';
+}
+
+function filterEmployees() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const dept = document.getElementById('filter-dept').value;
+  const status = document.getElementById('filter-status').value;
+  const type = document.getElementById('filter-type').value;
+  let emps = getEmployees().filter(e =>
+    (!q || e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q) || e.designation.toLowerCase().includes(q)) &&
+    (!dept || e.department === dept) && (!status || e.status === status) && (!type || e.type === type)
+  );
+  renderTable(emps);
+}
+
+function clearFilters() {
+  document.getElementById('search-input').value='';
+  document.getElementById('filter-dept').value='';
+  document.getElementById('filter-status').value='';
+  document.getElementById('filter-type').value='';
+  renderTable(getEmployees());
+}
+
+function viewEmployee(id) {
+  const emp = getEmployees().find(e=>e.id===id);
+  if(!emp) return;
+  const bal = getLeaveBalance(id);
+  document.getElementById('view-modal-body').innerHTML = `
+    <div class="profile-header">
+      <div class="profile-avatar-lg">${emp.photo||getInitials(emp.name)}</div>
+      <div><div class="profile-name">${emp.name}</div><div class="profile-designation">${emp.designation}</div><div class="profile-dept"><i class="fas fa-building" style="margin-right:4px;"></i>${emp.department} &nbsp;·&nbsp; <i class="fas fa-map-marker-alt" style="margin-right:4px;"></i>${emp.location}</div></div>
+      <div style="margin-left:auto;text-align:right;"><div style="font-size:12px;opacity:0.7;">Employee ID</div><div style="font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:700;">${emp.id}</div></div>
+    </div>
+    <div style="padding:24px;">
+      <div class="grid-2">
+        <div>
+          <div class="section-title">Personal Information</div>
+          <div class="stat-row"><span class="stat-label">Date of Birth</span><span class="stat-value">${formatDate(emp.dob)}</span></div>
+          <div class="stat-row"><span class="stat-label">Gender</span><span class="stat-value">${emp.gender}</span></div>
+          <div class="stat-row"><span class="stat-label">Phone</span><span class="stat-value">${emp.phone}</span></div>
+          <div class="stat-row"><span class="stat-label">Personal Email</span><span class="stat-value">${emp.personal_email}</span></div>
+        </div>
+        <div>
+          <div class="section-title">Work Information</div>
+          <div class="stat-row"><span class="stat-label">Work Email</span><span class="stat-value">${emp.email}</span></div>
+          <div class="stat-row"><span class="stat-label">Reporting Manager</span><span class="stat-value">${emp.manager}</span></div>
+          <div class="stat-row"><span class="stat-label">Date of Joining</span><span class="stat-value">${formatDate(emp.joining)}</span></div>
+          <div class="stat-row"><span class="stat-label">Employee Type</span><span class="stat-value">${emp.type}</span></div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="section-title">Leave Balances</div>
+      <div class="leave-balance-grid">
+        ${Object.entries(bal).map(([k,v])=>`
+          <div class="leave-balance-card">
+            <div class="leave-balance-type">${{AL:'Annual',SL:'Sick',CL:'Casual',ML:'Maternity',PL:'Paternity',CO:'Comp Off'}[k]||k} Leave</div>
+            <div class="leave-balance-numbers"><span class="leave-balance-used" style="color:var(--primary);">${v.total-v.used}</span><span class="leave-balance-total">/ ${v.total} days</span></div>
+            <div class="progress-bar"><div class="progress-fill blue" style="width:${Math.min(100,(v.used/Math.max(v.total,1))*100)}%;"></div></div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('view-modal').classList.remove('hidden');
+}
+
+function toggleStatus(id) {
+  const emps = getEmployees();
+  const emp = emps.find(e=>e.id===id);
+  if(emp) {
+    showConfirm(`${emp.status==='active'?'Deactivate':'Activate'} ${emp.name}?`, () => {
+      emp.status = emp.status==='active' ? 'inactive' : 'active';
+      saveEmployees(emps); renderTable(getEmployees());
+      showToast(`${emp.name} ${emp.status==='active'?'activated':'deactivated'}`, 'success');
+    });
+  }
+}
+
+function openAddModal() { currentStep=1; updateStepUI(); document.getElementById('add-modal').classList.remove('hidden'); }
+function closeModal() { document.getElementById('add-modal').classList.add('hidden'); }
+
+function updateStepUI() {
+  for(let i=1;i<=4;i++){
+    document.getElementById(`step-panel-${i}`).classList.toggle('active',i===currentStep);
+    const ind = document.getElementById(`step-${i}-ind`);
+    ind.className = `step-item ${i<currentStep?'done':i===currentStep?'active':''}`;
+  }
+  document.getElementById('prev-btn').style.display = currentStep>1?'inline-flex':'none';
+  document.getElementById('next-btn').classList.toggle('hidden',currentStep===4);
+  document.getElementById('submit-btn').classList.toggle('hidden',currentStep!==4);
+  const titles = ['Personal Information','Work Information','Compensation Details','Documents Upload'];
+  document.getElementById('modal-step-title').textContent = `Add New Employee — ${titles[currentStep-1]}`;
+}
+
+function nextStep() {
+  if(currentStep===1 && !document.getElementById('f-name').value.trim()){ showToast('Please enter employee name','error'); return; }
+  if(currentStep<4){ currentStep++; updateStepUI(); }
+}
+function prevStep() { if(currentStep>1){ currentStep--; updateStepUI(); } }
+
+function handleUpload(input, labelId) {
+  if(input.files[0]) document.getElementById(labelId).textContent = '✓ '+input.files[0].name;
+}
+
+function submitEmployee() {
+  const name = document.getElementById('f-name').value.trim();
+  if(!name){ showToast('Employee name is required','error'); return; }
+  const emp = {
+    id: generateEmpId(), name,
+    email: document.getElementById('f-wemail').value || name.toLowerCase().replace(/\s+/g,'.') + '@hrconnect.pro',
+    personal_email: document.getElementById('f-pemail').value,
+    dob: document.getElementById('f-dob').value,
+    gender: document.getElementById('f-gender').value,
+    phone: document.getElementById('f-phone').value,
+    department: document.getElementById('f-dept').value,
+    designation: document.getElementById('f-designation').value,
+    manager: document.getElementById('f-manager').value,
+    location: document.getElementById('f-location').value,
+    type: document.getElementById('f-type').value,
+    joining: document.getElementById('f-joining').value,
+    salary: parseInt(document.getElementById('f-salary').value)||0,
+    status: 'active',
+    photo: getInitials(name)
+  };
+  const emps = getEmployees(); emps.push(emp); saveEmployees(emps);
+  closeModal(); renderTable(getEmployees());
+  showToast(`${name} added successfully! Onboarding checklist generated.`,'success');
+}
+
+function toggleSelectAll(cb) {
+  document.querySelectorAll('.emp-checkbox').forEach(c => c.checked = cb.checked);
+}
+
+function exportCSV() {
+  const emps = getEmployees();
+  const csv = ['ID,Name,Email,Department,Designation,Location,Type,Joining,Status',
+    ...emps.map(e => `${e.id},"${e.name}",${e.email},${e.department},"${e.designation}",${e.location},${e.type},${e.joining},${e.status}`)
+  ].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'employees.csv'; a.click();
+  showToast('CSV exported successfully','success');
+}
+</script>
+</body>
+</html>

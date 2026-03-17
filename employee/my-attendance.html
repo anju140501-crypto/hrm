@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>My Attendance — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Employee Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">My Space</div>
+      <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>My Dashboard</span></a>
+      <a href="my-attendance.html" class="nav-item active"><i class="fas fa-calendar-check"></i><span>My Attendance</span></a>
+      <a href="apply-leave.html" class="nav-item"><i class="fas fa-umbrella-beach"></i><span>Leave</span></a>
+      <a href="my-profile.html" class="nav-item"><i class="fas fa-user-circle"></i><span>My Profile</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AS</div><div class="user-info"><div class="user-name sidebar-user-name">Arjun Sharma</div><div class="user-role">Employee</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input placeholder="Search..."></div>
+      <div class="header-actions"><div class="user-menu"><div class="user-avatar-sm header-user-avatar">AS</div><div class="user-menu-info"><div class="user-menu-name header-user-name">Arjun Sharma</div></div></div></div>
+    </header>
+    <div class="page-content">
+      <div class="page-header">
+        <div><div class="page-title">My Attendance</div><div class="page-subtitle">December 2024</div></div>
+        <button class="btn btn-secondary" onclick="showToast('Attendance report downloaded','success')"><i class="fas fa-download"></i> Download Report</button>
+      </div>
+      <!-- KPIs -->
+      <div class="kpi-grid mb-24">
+        <div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-user-check"></i></div><div><div class="kpi-value">14</div><div class="kpi-label">Present</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon red"><i class="fas fa-user-times"></i></div><div><div class="kpi-value">1</div><div class="kpi-label">Absent</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon blue"><i class="fas fa-umbrella-beach"></i></div><div><div class="kpi-value">1</div><div class="kpi-label">On Leave</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon amber"><i class="fas fa-clock"></i></div><div><div class="kpi-value">92%</div><div class="kpi-label">Attendance Rate</div></div></div>
+      </div>
+      <div class="grid-2">
+        <!-- Calendar -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Attendance Calendar</div>
+            <div style="display:flex;gap:8px;font-size:11px;">
+              <span><i class="fas fa-circle" style="color:#00D084;font-size:8px;"></i> Present</span>
+              <span><i class="fas fa-circle" style="color:#FF5733;font-size:8px;"></i> Absent</span>
+              <span><i class="fas fa-circle" style="color:#0A6ED1;font-size:8px;"></i> Leave</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="calendar-grid" id="att-calendar"></div>
+          </div>
+        </div>
+        <!-- Weekly Chart -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Weekly Hours</div></div>
+            <div class="card-body"><canvas id="hoursChart" height="180"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">This Month Summary</div></div>
+            <div class="card-body">
+              <div class="stat-row"><span class="stat-label">Total Working Days</span><span class="stat-value">17</span></div>
+              <div class="stat-row"><span class="stat-label">Days Attended</span><span class="stat-value" style="color:#00a067;">14</span></div>
+              <div class="stat-row"><span class="stat-label">Total Hours Worked</span><span class="stat-value text-mono">126h 30m</span></div>
+              <div class="stat-row"><span class="stat-label">Avg Check-in Time</span><span class="stat-value text-mono">09:05</span></div>
+              <div class="stat-row"><span class="stat-label">Late Arrivals</span><span class="stat-value" style="color:#F0AB00;">2</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Regularization -->
+      <div class="card mt-24">
+        <div class="card-header"><div class="card-title">Attendance Details & Regularization</div></div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Date</th><th>Day</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="att-details-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.requireEmployee(); renderUserInfo();
+  renderCalendar(); renderTable(); initChart();
+});
+function renderCalendar() {
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = days.map(d=>`<div class="cal-day-header">${d}</div>`).join('');
+  const firstDay = new Date(2024,11,1).getDay();
+  for(let i=0;i<firstDay;i++) html+=`<div class="cal-day other-month"></div>`;
+  const statuses = [null,null,'present','present','present','present',null,null,'present','present','leave','present','present',null,null,'present','present',null,'absent','present','present',null,null,'present','present','present','present','present',null,null,'present'];
+  for(let d=1;d<=31;d++){
+    const dow = new Date(2024,11,d).getDay();
+    let cls = 'cal-day';
+    if(d===17) cls+=' today';
+    if(dow===0||dow===6) cls+=dow===0||dow===6?' other-month':'';
+    else { const st = statuses[d]; if(st) cls+=` ${st}`; }
+    html+=`<div class="${cls}" title="Dec ${d}">${d}</div>`;
+  }
+  document.getElementById('att-calendar').innerHTML = html;
+}
+function renderTable() {
+  const rows = [
+    {date:'2024-12-17',ci:'09:02',co:'—',hrs:'In progress',st:'present',late:false},
+    {date:'2024-12-16',ci:'09:45',co:'18:30',hrs:'8h 45m',st:'present',late:true},
+    {date:'2024-12-13',ci:'09:00',co:'18:00',hrs:'9h 00m',st:'present',late:false},
+    {date:'2024-12-12',ci:'—',co:'—',hrs:'—',st:'absent',late:false},
+    {date:'2024-12-11',ci:'08:55',co:'17:55',hrs:'9h 00m',st:'present',late:false},
+  ];
+  document.getElementById('att-details-table').innerHTML = rows.map(r=>`<tr>
+    <td class="text-mono">${formatDate(r.date)}</td>
+    <td>${new Date(r.date).toLocaleDateString('en-IN',{weekday:'short'})}</td>
+    <td class="text-mono" style="color:${r.late?'#F0AB00':'#00a067'};">${r.ci}${r.late?' <span class="badge-status badge-pending" style="font-size:10px;">Late</span>':''}</td>
+    <td class="text-mono">${r.co}</td>
+    <td class="text-mono fw-600">${r.hrs}</td>
+    <td><span class="badge-status ${r.st==='present'?'badge-active':r.st==='absent'?'badge-inactive':'badge-leave'}">${r.st==='present'?'Present':r.st==='absent'?'Absent':'Leave'}</span></td>
+    <td>${r.st==='absent'?`<button class="btn btn-xs btn-secondary" onclick="showToast('Regularization request submitted','success')"><i class="fas fa-edit"></i> Regularize</button>`:'—'}</td>
+  </tr>`).join('');
+}
+function initChart() {
+  new Chart(document.getElementById('hoursChart'),{type:'line',data:{labels:['Week 1','Week 2','Week 3'],datasets:[{label:'Hours',data:[42,38,27],borderColor:'#0A6ED1',backgroundColor:'rgba(10,110,209,0.08)',tension:0.4,fill:true,pointRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:50,ticks:{callback:v=>v+'h'}}}}});
+}
+</script>
+</body>
+</html>

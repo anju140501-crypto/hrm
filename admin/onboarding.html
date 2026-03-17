@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Onboarding — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Admin Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+      <a href="employees.html" class="nav-item"><i class="fas fa-users"></i><span>Employees</span></a>
+      <a href="attendance.html" class="nav-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a>
+      <a href="leave-admin.html" class="nav-item"><i class="fas fa-umbrella-beach"></i><span>Leave Management</span></a>
+      <div class="nav-section">Recruitment</div>
+      <a href="ats.html" class="nav-item"><i class="fas fa-robot"></i><span>ATS Tool</span></a>
+      <a href="job-descriptions.html" class="nav-item"><i class="fas fa-briefcase"></i><span>Job Descriptions</span></a>
+      <div class="nav-section">HR Operations</div>
+      <a href="onboarding.html" class="nav-item active"><i class="fas fa-user-plus"></i><span>Onboarding</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AD</div><div class="user-info"><div class="user-name sidebar-user-name">Admin</div><div class="user-role">Administrator</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="Search onboarding..."></div>
+      <div class="header-actions"><div class="user-menu"><div class="user-avatar-sm">AD</div><div class="user-menu-info"><div class="user-menu-name">Admin</div></div></div></div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div><div class="page-title">Employee Onboarding</div><div class="page-subtitle">Track new employee onboarding progress and checklist completion</div></div>
+        <button class="btn btn-primary" onclick="sendWelcomeEmail()"><i class="fas fa-envelope"></i> Send Welcome Emails</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="kpi-grid mb-24">
+        <div class="kpi-card"><div class="kpi-icon blue"><i class="fas fa-user-clock"></i></div><div><div class="kpi-value">3</div><div class="kpi-label">In Onboarding</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-check-circle"></i></div><div><div class="kpi-value">7</div><div class="kpi-label">Completed This Month</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon amber"><i class="fas fa-tasks"></i></div><div><div class="kpi-value">82%</div><div class="kpi-label">Avg Completion</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon purple"><i class="fas fa-calendar-day"></i></div><div><div class="kpi-value">5.2d</div><div class="kpi-label">Avg Onboarding Time</div></div></div>
+      </div>
+
+      <div id="onboarding-grid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="checklist-modal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title" id="checklist-modal-title">Onboarding Checklist</div><button class="modal-close" onclick="document.getElementById('checklist-modal').classList.add('hidden')">×</button></div>
+    <div class="modal-body" id="checklist-modal-body"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="document.getElementById('checklist-modal').classList.add('hidden')">Close</button><button class="btn btn-primary" onclick="saveChecklist()"><i class="fas fa-save"></i> Save Progress</button></div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+const defaultChecklist = [
+  { id:'wc', label:'Send Welcome Email', team:'HR', done:true },
+  { id:'we', label:'Create Work Email Account', team:'IT', done:true },
+  { id:'eq', label:'Set up Laptop & Equipment', team:'IT', done:false },
+  { id:'bm', label:'Assign Buddy/Mentor', team:'HR', done:true },
+  { id:'or', label:'Schedule Orientation Session', team:'HR', done:false },
+  { id:'ts', label:'Add to Teams & Slack', team:'IT', done:true },
+  { id:'pd', label:'Complete Policy Document Signing', team:'HR', done:false },
+  { id:'ac', label:'IT Access & Systems Setup', team:'IT', done:false },
+  { id:'ic', label:'ID Card Generation', team:'Admin', done:false },
+  { id:'pb', label:'Payroll & Benefits Enrollment', team:'Finance', done:false },
+  { id:'tr', label:'First Week Training Schedule', team:'HR', done:false },
+  { id:'gl', label:'GitHub / Jira Account Setup', team:'IT', done:false }
+];
+
+let checklistState = {};
+
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.requireAdmin(); renderUserInfo();
+  const newEmps = getEmployees().filter((e,i) => i >= 6); // Last few as "new"
+  renderOnboardingGrid(newEmps.length ? newEmps : getEmployees().slice(5,8));
+});
+
+function renderOnboardingGrid(emps) {
+  document.getElementById('onboarding-grid').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px;">${
+    emps.map((emp,i) => {
+      const checklist = getChecklistForEmp(emp.id);
+      const done = checklist.filter(c=>c.done).length;
+      const total = checklist.length;
+      const pct = Math.round((done/total)*100);
+      const teamCounts = {};
+      checklist.filter(c=>!c.done).forEach(c => teamCounts[c.team] = (teamCounts[c.team]||0)+1);
+      return `<div class="card">
+        <div style="background:linear-gradient(135deg,#1D2D3E,#354A5E);padding:20px;border-radius:12px 12px 0 0;color:white;display:flex;gap:14px;align-items:center;">
+          <div class="emp-avatar" style="width:48px;height:48px;font-size:18px;background:#0A6ED1;flex-shrink:0;">${emp.photo}</div>
+          <div style="flex:1;"><div style="font-size:15px;font-weight:700;">${emp.name}</div><div style="font-size:12px;opacity:0.7;">${emp.designation} · ${emp.department}</div><div style="font-size:11px;opacity:0.5;">Joined: ${formatDate(emp.joining)}</div></div>
+          <div style="text-align:right;"><div style="font-size:24px;font-weight:900;font-family:'IBM Plex Mono',monospace;">${pct}%</div><div style="font-size:10px;opacity:0.6;">Complete</div></div>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:14px;"><div class="progress-bar" style="height:8px;"><div class="progress-fill ${pct>=80?'green':pct>=50?'blue':'amber'}" style="width:${pct}%;"></div></div><div style="display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:#9ca3af;"><span>${done} of ${total} tasks done</span><span>${total-done} pending</span></div></div>
+          <div id="checklist-preview-${emp.id}">
+            ${checklist.slice(0,5).map(c => `
+              <div class="checklist-item ${c.done?'done':''}">
+                <div class="checklist-checkbox">${c.done?'<i class="fas fa-check" style="font-size:10px;"></i>':''}</div>
+                <span class="checklist-label">${c.label}</span>
+                <span class="checklist-assignee">${c.team}</span>
+              </div>`).join('')}
+            ${total>5?`<div style="font-size:12px;color:#0A6ED1;padding:4px 12px;cursor:pointer;" onclick="openChecklist('${emp.id}','${emp.name}')">+${total-5} more tasks...</div>`:''}
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn btn-sm btn-secondary" style="flex:1;" onclick="openChecklist('${emp.id}','${emp.name}')"><i class="fas fa-tasks"></i> Full Checklist</button>
+            <button class="btn btn-sm btn-primary" onclick="showToast('Welcome email sent to ${emp.name}!','success')"><i class="fas fa-envelope"></i> Email</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')
+  }</div>`;
+}
+
+function getChecklistForEmp(empId) {
+  const stored = localStorage.getItem(`onboard_${empId}`);
+  return stored ? JSON.parse(stored) : defaultChecklist.map(c => ({...c, done: Math.random()>0.5}));
+}
+
+function openChecklist(empId, empName) {
+  checklistState.empId = empId;
+  document.getElementById('checklist-modal-title').textContent = `Onboarding Checklist — ${empName}`;
+  const checklist = getChecklistForEmp(empId);
+  checklistState.items = checklist;
+  const teamGroups = {};
+  checklist.forEach(c => { if(!teamGroups[c.team]) teamGroups[c.team]=[]; teamGroups[c.team].push(c); });
+  document.getElementById('checklist-modal-body').innerHTML = Object.entries(teamGroups).map(([team, items]) => `
+    <div style="margin-bottom:20px;">
+      <div class="section-title" style="color:${team==='HR'?'#0A6ED1':team==='IT'?'#00a067':team==='Finance'?'#F0AB00':'#6B3FA0'};">${team} Team Tasks</div>
+      ${items.map(c => `
+        <div class="checklist-item ${c.done?'done':''}" onclick="toggleChecklistItem('${c.id}')">
+          <div class="checklist-checkbox">${c.done?'<i class="fas fa-check" style="font-size:10px;"></i>':''}</div>
+          <span class="checklist-label">${c.label}</span>
+          <span class="checklist-assignee">${c.done?'<span style="color:#00a067;">Done</span>':'Pending'}</span>
+        </div>`).join('')}
+    </div>`).join('');
+  document.getElementById('checklist-modal').classList.remove('hidden');
+}
+
+function toggleChecklistItem(id) {
+  const item = checklistState.items.find(c=>c.id===id);
+  if(item) { item.done=!item.done; openChecklist(checklistState.empId, ''); }
+}
+
+function saveChecklist() {
+  localStorage.setItem(`onboard_${checklistState.empId}`, JSON.stringify(checklistState.items));
+  document.getElementById('checklist-modal').classList.add('hidden');
+  const newEmps = getEmployees().slice(5,8);
+  renderOnboardingGrid(newEmps);
+  showToast('Checklist progress saved!','success');
+}
+
+function sendWelcomeEmail() { showToast('Welcome emails sent to all new employees!','success'); }
+</script>
+</body>
+</html>

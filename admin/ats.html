@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ATS Tool — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Admin Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+      <a href="employees.html" class="nav-item"><i class="fas fa-users"></i><span>Employees</span></a>
+      <a href="attendance.html" class="nav-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a>
+      <a href="leave-admin.html" class="nav-item"><i class="fas fa-umbrella-beach"></i><span>Leave Management</span></a>
+      <div class="nav-section">Recruitment</div>
+      <a href="ats.html" class="nav-item active"><i class="fas fa-robot"></i><span>ATS Tool</span></a>
+      <a href="job-descriptions.html" class="nav-item"><i class="fas fa-briefcase"></i><span>Job Descriptions</span></a>
+      <div class="nav-section">HR Operations</div>
+      <a href="onboarding.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Onboarding</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AD</div><div class="user-info"><div class="user-name sidebar-user-name">Admin</div><div class="user-role">Administrator</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="Search jobs, candidates..."></div>
+      <div class="header-actions"><div class="user-menu"><div class="user-avatar-sm">AD</div><div class="user-menu-info"><div class="user-menu-name">Admin</div></div></div></div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div><div class="page-title">ATS — Applicant Tracking System</div><div class="page-subtitle">Post jobs, screen resumes with AI scoring, and track candidates through the pipeline</div></div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="switchView('upload')"><i class="fas fa-upload"></i> Upload Resumes</button>
+          <button class="btn btn-primary" onclick="openJobModal()"><i class="fas fa-plus"></i> Post New Job</button>
+        </div>
+      </div>
+
+      <!-- Job Stats -->
+      <div class="kpi-grid mb-24">
+        <div class="kpi-card"><div class="kpi-icon blue"><i class="fas fa-briefcase"></i></div><div><div class="kpi-value" id="ats-jobs">0</div><div class="kpi-label">Active Jobs</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-users"></i></div><div><div class="kpi-value" id="ats-applicants">0</div><div class="kpi-label">Total Applicants</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon amber"><i class="fas fa-filter"></i></div><div><div class="kpi-value" id="ats-screening">0</div><div class="kpi-label">In Screening</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon purple"><i class="fas fa-handshake"></i></div><div><div class="kpi-value" id="ats-offers">0</div><div class="kpi-label">Offers Made</div></div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('jobs',this)">Job Postings</button>
+        <button class="tab-btn" onclick="switchTab('pipeline',this)">Candidate Pipeline</button>
+        <button class="tab-btn" onclick="switchTab('upload',this)">Resume Upload & Scoring</button>
+      </div>
+
+      <!-- Jobs Tab -->
+      <div class="tab-panel active" id="tab-jobs">
+        <div id="jobs-grid"></div>
+      </div>
+
+      <!-- Pipeline Tab -->
+      <div class="tab-panel" id="tab-pipeline">
+        <div class="card mb-16">
+          <div class="card-body" style="padding:12px 20px;display:flex;align-items:center;gap:12px;">
+            <label class="form-label" style="margin:0;white-space:nowrap;">Job Position:</label>
+            <select class="form-control" style="max-width:320px;" id="pipeline-job-select" onchange="renderKanban()"></select>
+          </div>
+        </div>
+        <div class="kanban-board" id="kanban-board"></div>
+      </div>
+
+      <!-- Resume Upload Tab -->
+      <div class="tab-panel" id="tab-upload">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-upload" style="color:#0A6ED1;margin-right:8px;"></i>Upload Resumes</div></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Select Job Position</label>
+                <select class="form-control" id="upload-job-select"></select>
+              </div>
+              <div class="upload-area" id="drop-zone" ondragover="handleDrag(event,true)" ondragleave="handleDrag(event,false)" ondrop="handleDrop(event)">
+                <div class="upload-icon"><i class="fas fa-file-alt"></i></div>
+                <div class="upload-text fw-600">Drag & drop resumes here</div>
+                <div class="upload-text text-xs mt-4">or click to browse — PDF, DOC, DOCX (max 5MB each)</div>
+                <input type="file" id="resume-input" multiple accept=".pdf,.doc,.docx" style="display:none" onchange="processResumes(this.files)">
+              </div>
+              <button class="btn btn-secondary" style="width:100%;margin-top:12px;justify-content:center;" onclick="document.getElementById('resume-input').click()"><i class="fas fa-folder-open"></i> Browse Files</button>
+              <div id="processing-indicator" class="hidden" style="text-align:center;margin-top:16px;">
+                <div style="display:inline-block;width:32px;height:32px;border:3px solid #e5e7eb;border-top-color:#0A6ED1;border-radius:50%;animation:spin 1s linear infinite;"></div>
+                <div style="font-size:13px;color:#9ca3af;margin-top:8px;">Analyzing resumes with ATS scoring engine...</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-chart-bar" style="color:#0A6ED1;margin-right:8px;"></i>ATS Scoring Results</div></div>
+            <div class="card-body" id="scoring-results">
+              <div style="text-align:center;padding:30px;color:#9ca3af;">
+                <i class="fas fa-robot" style="font-size:36px;margin-bottom:12px;opacity:0.4;"></i>
+                <div style="font-size:13px;">Upload resumes to see AI-powered scoring results</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Post Job Modal -->
+<div class="modal-overlay hidden" id="job-modal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title">Post New Job</div><button class="modal-close" onclick="document.getElementById('job-modal').classList.add('hidden')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Job Title *</label><input type="text" class="form-control" id="j-title" placeholder="e.g. Senior React Developer"></div>
+        <div class="form-group"><label class="form-label">Department *</label><select class="form-control" id="j-dept"><option>Engineering</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Operations</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Location *</label><select class="form-control" id="j-loc"><option>Chennai</option><option>Mumbai</option><option>Bangalore</option><option>Hyderabad</option><option>Remote</option></select></div>
+        <div class="form-group"><label class="form-label">Job Type</label><select class="form-control" id="j-type"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Experience Required</label><input type="text" class="form-control" id="j-exp" placeholder="e.g. 3-5 years"></div>
+        <div class="form-group"><label class="form-label">Salary Range</label><input type="text" class="form-control" id="j-salary" placeholder="e.g. 8-12 LPA"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Required Skills * (comma-separated)</label><input type="text" class="form-control" id="j-skills" placeholder="React, JavaScript, Node.js, TypeScript"></div>
+      <div class="form-group"><label class="form-label">Application Deadline</label><input type="date" class="form-control" id="j-deadline"></div>
+      <div class="form-group"><label class="form-label">Job Description</label><textarea class="form-control" id="j-desc" rows="4" placeholder="Describe the role, responsibilities, and what you're looking for..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('job-modal').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-primary" onclick="postJob()"><i class="fas fa-paper-plane"></i> Publish Job</button>
+    </div>
+  </div>
+</div>
+
+<!-- Candidate Detail Modal -->
+<div class="modal-overlay hidden" id="candidate-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Candidate Profile</div><button class="modal-close" onclick="document.getElementById('candidate-modal').classList.add('hidden')">×</button></div>
+    <div class="modal-body" id="candidate-detail"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('candidate-modal').classList.add('hidden')">Close</button>
+      <button class="btn btn-warning"><i class="fas fa-envelope"></i> Send Interview Invite</button>
+      <button class="btn btn-success"><i class="fas fa-file-contract"></i> Generate Offer</button>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.requireAdmin(); renderUserInfo();
+  renderStats(); renderJobs();
+  // Populate job selects
+  populateJobSelects();
+  renderKanban();
+});
+
+function renderStats() {
+  const jobs = getJobs(); const cands = getCandidates();
+  document.getElementById('ats-jobs').textContent = jobs.filter(j=>j.status==='active').length;
+  document.getElementById('ats-applicants').textContent = cands.length;
+  document.getElementById('ats-screening').textContent = cands.filter(c=>c.stage==='screening').length;
+  document.getElementById('ats-offers').textContent = cands.filter(c=>c.stage==='offer').length;
+}
+
+function renderJobs() {
+  const jobs = getJobs();
+  const cands = getCandidates();
+  document.getElementById('jobs-grid').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">${
+    jobs.map(j => {
+      const count = cands.filter(c=>c.jobId===j.id).length;
+      return `<div class="card" style="cursor:pointer;" onclick="selectJob('${j.id}')">
+        <div class="card-body">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;">
+            <div><div style="font-size:15px;font-weight:700;">${j.title}</div><div style="font-size:12px;color:#9ca3af;margin-top:2px;">${j.dept} · ${j.location}</div></div>
+            <span class="badge-status ${j.status==='active'?'badge-active':'badge-inactive'}">${j.status}</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            ${j.skills.map(s=>`<span class="chip chip-blue">${s}</span>`).join('')}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#6b7280;">
+            <span><i class="fas fa-clock" style="margin-right:4px;"></i>${j.experience}</span>
+            <span><i class="fas fa-coins" style="margin-right:4px;"></i>${j.salary}</span>
+            <span style="font-weight:700;color:#0A6ED1;"><i class="fas fa-users" style="margin-right:4px;"></i>${count} applicants</span>
+          </div>
+          <div class="divider" style="margin:12px 0;"></div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm btn-secondary" style="flex:1;" onclick="event.stopPropagation();selectJob('${j.id}')"><i class="fas fa-eye"></i> View Pipeline</button>
+            <button class="btn btn-sm btn-primary" onclick="event.stopPropagation();switchToUpload('${j.id}')"><i class="fas fa-upload"></i> Upload CVs</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')
+  }</div>`;
+}
+
+function selectJob(jobId) {
+  document.getElementById('pipeline-job-select').value = jobId;
+  switchTab('pipeline', document.querySelectorAll('.tab-btn')[1]);
+  renderKanban();
+}
+
+function populateJobSelects() {
+  const jobs = getJobs();
+  ['pipeline-job-select','upload-job-select'].forEach(id => {
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    sel.innerHTML = jobs.map(j=>`<option value="${j.id}">${j.title} (${j.dept})</option>`).join('');
+  });
+}
+
+function renderKanban() {
+  const jobId = document.getElementById('pipeline-job-select').value;
+  const stages = [
+    { id:'applied', label:'Applied', color:'#9ca3af' },
+    { id:'screening', label:'Screening', color:'#F0AB00' },
+    { id:'interview', label:'Interview', color:'#0A6ED1' },
+    { id:'offer', label:'Offer', color:'#6B3FA0' },
+    { id:'hired', label:'Hired', color:'#00D084' }
+  ];
+  const candidates = getCandidates().filter(c=>!jobId||c.jobId===jobId);
+  const board = document.getElementById('kanban-board');
+  board.innerHTML = stages.map(s => {
+    const stageCands = candidates.filter(c=>c.stage===s.id);
+    return `<div class="kanban-col" id="col-${s.id}" data-stage="${s.id}">
+      <div class="kanban-col-header" style="color:${s.color};">${s.label}<span class="kanban-count">${stageCands.length}</span></div>
+      ${stageCands.map(c => `
+        <div class="kanban-card" data-id="${c.id}" onclick="viewCandidate('${c.id}')">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <div style="font-size:13px;font-weight:700;">${c.name}</div>
+            <span class="candidate-score ${c.score>=80?'score-high':c.score>=60?'score-med':'score-low'}">${c.score}%</span>
+          </div>
+          <div style="font-size:11px;color:#9ca3af;margin-bottom:8px;">${c.experience} · ${c.education}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            ${c.skills.slice(0,3).map(sk=>`<span class="chip chip-blue" style="font-size:10px;">${sk}</span>`).join('')}
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px;">
+            <button class="btn btn-xs btn-secondary" onclick="event.stopPropagation();moveCandidate('${c.id}','prev')">←</button>
+            <button class="btn btn-xs btn-primary" style="flex:1;" onclick="event.stopPropagation();viewCandidate('${c.id}')">Profile</button>
+            <button class="btn btn-xs btn-secondary" onclick="event.stopPropagation();moveCandidate('${c.id}','next')">→</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+
+  // Enable drag-drop per column
+  stages.forEach(s => {
+    const col = document.getElementById(`col-${s.id}`);
+    if(col) Sortable.create(col, { group:'candidates', animation:150, onEnd: (evt) => {
+      const candId = evt.item.getAttribute('data-id');
+      const newStage = evt.to.getAttribute('data-stage');
+      const cands = getCandidates();
+      const c = cands.find(x=>x.id===candId);
+      if(c){ c.stage=newStage; saveCandidates(cands); renderKanban(); showToast(`${c.name} moved to ${newStage}`, 'success'); }
+    }});
+  });
+}
+
+function moveCandidate(id, direction) {
+  const stages = ['applied','screening','interview','offer','hired'];
+  const cands = getCandidates(); const c = cands.find(x=>x.id===id);
+  if(!c) return;
+  const idx = stages.indexOf(c.stage);
+  if(direction==='next' && idx<stages.length-1) c.stage=stages[idx+1];
+  else if(direction==='prev' && idx>0) c.stage=stages[idx-1];
+  saveCandidates(cands); renderKanban();
+  showToast(`${c.name} moved to ${c.stage}`,'success');
+}
+
+function viewCandidate(id) {
+  const c = getCandidates().find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('candidate-detail').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+      <div class="emp-avatar" style="width:56px;height:56px;font-size:20px;background:#0A6ED1;">${getInitials(c.name)}</div>
+      <div><div style="font-size:18px;font-weight:700;">${c.name}</div><div style="color:#9ca3af;font-size:13px;">${c.experience} · ${c.education}</div></div>
+      <div style="margin-left:auto;"><span class="candidate-score ${c.score>=80?'score-high':c.score>=60?'score-med':'score-low'}" style="font-size:16px;padding:6px 12px;">ATS Score: ${c.score}%</span></div>
+    </div>
+    <div class="form-row">
+      <div><div class="stat-row"><span class="stat-label">Email</span><span>${c.email}</span></div><div class="stat-row"><span class="stat-label">Phone</span><span>${c.phone}</span></div></div>
+      <div><div class="stat-row"><span class="stat-label">Current Stage</span><span class="badge-status badge-primary">${c.stage}</span></div></div>
+    </div>
+    <div style="margin-top:16px;"><div class="section-title">Skills</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${c.skills.map(s=>`<span class="chip chip-green">${s}</span>`).join('')}</div></div>
+    <div style="margin-top:16px;"><div class="section-title">ATS Score Breakdown</div>
+      ${[{label:'Skills Match',val:c.score>=80?38:c.score>=60?28:18,max:40},{label:'Experience',val:Math.round(c.score*0.3),max:30},{label:'Education',val:Math.round(c.score*0.2),max:20},{label:'Keywords',val:Math.round(c.score*0.1),max:10}].map(x=>`
+        <div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>${x.label}</span><strong>${x.val}/${x.max}</strong></div>
+        <div class="progress-bar"><div class="progress-fill blue" style="width:${(x.val/x.max)*100}%;"></div></div></div>`).join('')}
+    </div>`;
+  document.getElementById('candidate-modal').classList.remove('hidden');
+}
+
+function switchToUpload(jobId) {
+  document.getElementById('upload-job-select').value = jobId;
+  switchTab('upload', document.querySelectorAll('.tab-btn')[2]);
+}
+
+function handleDrag(e, over) { e.preventDefault(); document.getElementById('drop-zone').style.borderColor = over ? '#0A6ED1' : ''; }
+function handleDrop(e) { e.preventDefault(); handleDrag(e, false); processResumes(e.dataTransfer.files); }
+
+function processResumes(files) {
+  if(!files||!files.length) return;
+  const jobId = document.getElementById('upload-job-select').value;
+  const job = getJobs().find(j=>j.id===jobId);
+  document.getElementById('processing-indicator').classList.remove('hidden');
+  setTimeout(() => {
+    document.getElementById('processing-indicator').classList.add('hidden');
+    const results = Array.from(files).map(f => {
+      const score = scoreResume(f.name, job?.skills||[]);
+      return { name: f.name.replace(/\.[^.]+$/, ''), score, file: f.name };
+    }).sort((a,b) => b.score-a.score);
+    renderScoringResults(results, job);
+    addCandidatesFromResumes(results, jobId);
+  }, 1500);
+}
+
+function renderScoringResults(results, job) {
+  const el = document.getElementById('scoring-results');
+  el.innerHTML = `<div class="mb-16" style="font-size:13px;color:#6b7280;">${results.length} resumes analyzed for <strong>${job?.title||'position'}</strong></div>${
+    results.map((r,i) => `
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f3f4f6;">
+        <div style="width:24px;height:24px;border-radius:50%;background:${i===0?'#F0AB00':i===1?'#9ca3af':i===2?'#b07d00':'#e5e7eb'};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:${i<3?'white':'#6b7280'};">${i+1}</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${r.name}</div><div style="font-size:11px;color:#9ca3af;">${r.file}</div></div>
+        <span class="candidate-score ${r.score>=80?'score-high':r.score>=60?'score-med':'score-low'}">${r.score}%</span>
+      </div>`).join('') }
+    <button class="btn btn-primary" style="width:100%;margin-top:14px;justify-content:center;" onclick="showToast('Top candidates added to pipeline!','success')">
+      <i class="fas fa-plus"></i> Add Shortlisted to Pipeline
+    </button>`;
+}
+
+function addCandidatesFromResumes(results, jobId) {
+  const cands = getCandidates();
+  results.filter(r=>r.score>=60).forEach(r => {
+    const id = 'C' + String(Date.now()).slice(-6);
+    cands.push({ id, name:r.name, jobId, score:r.score, skills:['Uploaded via ATS'], stage:'applied', email:`${r.name.toLowerCase().replace(/\s/g,'.')}@email.com`, phone:'N/A', experience:'N/A', education:'N/A' });
+  });
+  saveCandidates(cands); renderStats();
+}
+
+function openJobModal() { document.getElementById('job-modal').classList.remove('hidden'); }
+function postJob() {
+  const title = document.getElementById('j-title').value.trim();
+  if(!title){ showToast('Job title is required','error'); return; }
+  const job = {
+    id: 'JOB' + Date.now().toString().slice(-6),
+    title, dept: document.getElementById('j-dept').value,
+    location: document.getElementById('j-loc').value,
+    type: document.getElementById('j-type').value,
+    experience: document.getElementById('j-exp').value,
+    skills: document.getElementById('j-skills').value.split(',').map(s=>s.trim()).filter(Boolean),
+    salary: document.getElementById('j-salary').value,
+    deadline: document.getElementById('j-deadline').value,
+    description: document.getElementById('j-desc').value,
+    status: 'active', applicants: 0
+  };
+  const jobs = getJobs(); jobs.push(job); saveJobs(jobs);
+  document.getElementById('job-modal').classList.add('hidden');
+  populateJobSelects(); renderJobs(); renderStats();
+  showToast(`"${title}" published successfully!`,'success');
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='pipeline') renderKanban();
+}
+function switchView(tab) {
+  const btn = document.querySelectorAll('.tab-btn')[2];
+  switchTab(tab, btn);
+}
+</script>
+</body>
+</html>

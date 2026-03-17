@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Leave Management — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Admin Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+      <a href="employees.html" class="nav-item"><i class="fas fa-users"></i><span>Employees</span></a>
+      <a href="attendance.html" class="nav-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a>
+      <a href="leave-admin.html" class="nav-item active"><i class="fas fa-umbrella-beach"></i><span>Leave Management</span></a>
+      <div class="nav-section">Recruitment</div>
+      <a href="ats.html" class="nav-item"><i class="fas fa-robot"></i><span>ATS Tool</span></a>
+      <a href="job-descriptions.html" class="nav-item"><i class="fas fa-briefcase"></i><span>Job Descriptions</span></a>
+      <div class="nav-section">HR Operations</div>
+      <a href="onboarding.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Onboarding</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AD</div><div class="user-info"><div class="user-name sidebar-user-name">Admin</div><div class="user-role">Administrator</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="Search leave requests..."></div>
+      <div class="header-actions"><div class="user-menu"><div class="user-avatar-sm header-user-avatar">AD</div><div class="user-menu-info"><div class="user-menu-name header-user-name">Admin</div></div></div></div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div><div class="page-title">Leave Management</div><div class="page-subtitle">Approve, track, and manage all employee leave requests</div></div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="openHolidayModal()"><i class="fas fa-calendar-plus"></i> Manage Holidays</button>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-grid mb-24">
+        <div class="kpi-card"><div class="kpi-icon amber"><i class="fas fa-clock"></i></div><div><div class="kpi-value" id="l-pending">0</div><div class="kpi-label">Pending Approvals</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-check-circle"></i></div><div><div class="kpi-value" id="l-approved">0</div><div class="kpi-label">Approved This Month</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon blue"><i class="fas fa-users"></i></div><div><div class="kpi-value" id="l-onleave">0</div><div class="kpi-label">Currently On Leave</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon red"><i class="fas fa-calendar-times"></i></div><div><div class="kpi-value" id="l-upcoming">3</div><div class="kpi-label">Upcoming Holidays</div></div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('pending',this)">Pending (<span id="pending-count">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('all',this)">All Requests</button>
+        <button class="tab-btn" onclick="switchTab('balance',this)">Leave Balances</button>
+        <button class="tab-btn" onclick="switchTab('holidays',this)">Holidays</button>
+      </div>
+
+      <!-- Pending Tab -->
+      <div class="tab-panel active" id="tab-pending">
+        <div class="card">
+          <div class="card-body" style="padding:0;" id="pending-table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- All Requests Tab -->
+      <div class="tab-panel" id="tab-all">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">All Leave Requests</div>
+            <div style="display:flex;gap:8px;">
+              <select class="form-control" style="width:auto;" id="filter-status-all" onchange="renderAllTable()">
+                <option value="">All Status</option><option>pending</option><option>approved</option><option>rejected</option>
+              </select>
+              <select class="form-control" style="width:auto;" id="filter-type-all" onchange="renderAllTable()">
+                <option value="">All Types</option>
+                <option value="AL">Annual Leave</option><option value="SL">Sick Leave</option><option value="CL">Casual Leave</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body" style="padding:0;"><div class="table-wrapper"><table><thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Applied On</th><th>Status</th><th>Action</th></tr></thead><tbody id="all-leave-table"></tbody></table></div></div>
+        </div>
+      </div>
+
+      <!-- Balance Tab -->
+      <div class="tab-panel" id="tab-balance">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Employee Leave Balances</div></div>
+          <div class="card-body" style="padding:0;">
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Employee</th><th>Dept</th><th>Annual</th><th>Sick</th><th>Casual</th><th>Comp Off</th><th>Action</th></tr></thead>
+                <tbody id="balance-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Holidays Tab -->
+      <div class="tab-panel" id="tab-holidays">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Company Holidays 2024</div><button class="btn btn-sm btn-primary" onclick="openHolidayModal()"><i class="fas fa-plus"></i> Add</button></div>
+            <div class="card-body" style="padding:0;" id="holidays-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Leave Encashment Calculator</div></div>
+            <div class="card-body">
+              <div class="form-group"><label class="form-label">Select Employee</label><select class="form-control" id="enc-emp"></select></div>
+              <div class="form-group"><label class="form-label">Leave Type</label><select class="form-control" id="enc-type"><option value="AL">Annual Leave</option></select></div>
+              <div class="form-group"><label class="form-label">Days to Encash</label><input type="number" class="form-control" id="enc-days" placeholder="Number of days" oninput="calcEncashment()"></div>
+              <div class="alert alert-info hidden" id="enc-result"></div>
+              <button class="btn btn-primary" style="width:100%;" onclick="calcEncashment()"><i class="fas fa-calculator"></i> Calculate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Approve/Reject Modal -->
+<div class="modal-overlay hidden" id="action-modal">
+  <div class="modal modal-sm">
+    <div class="modal-header"><div class="modal-title" id="action-title">Approve Leave Request</div><button class="modal-close" onclick="document.getElementById('action-modal').classList.add('hidden')">×</button></div>
+    <div class="modal-body">
+      <div id="action-detail" style="background:#f5f6f7;border-radius:8px;padding:14px;margin-bottom:16px;font-size:13px;"></div>
+      <div class="form-group"><label class="form-label">Comment (Optional)</label><textarea class="form-control" id="action-comment" rows="3" placeholder="Add a comment..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('action-modal').classList.add('hidden')">Cancel</button>
+      <button class="btn" id="action-confirm-btn" onclick="confirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Holiday Modal -->
+<div class="modal-overlay hidden" id="holiday-modal">
+  <div class="modal modal-sm">
+    <div class="modal-header"><div class="modal-title">Add Company Holiday</div><button class="modal-close" onclick="document.getElementById('holiday-modal').classList.add('hidden')">×</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Holiday Name *</label><input type="text" class="form-control" id="h-name" placeholder="e.g. Pongal"></div>
+      <div class="form-group"><label class="form-label">Date *</label><input type="date" class="form-control" id="h-date"></div>
+      <div class="form-group"><label class="form-label">Type</label><select class="form-control" id="h-type"><option>National Holiday</option><option>Restricted Holiday</option><option>Company Holiday</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('holiday-modal').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-primary" onclick="addHoliday()"><i class="fas fa-plus"></i> Add Holiday</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+const typeNames = { SL:'Sick Leave',AL:'Annual Leave',CL:'Casual Leave',ML:'Maternity Leave',PL:'Paternity Leave',CO:'Comp Off',LOP:'Loss of Pay' };
+let currentAction = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.requireAdmin(); renderUserInfo();
+  renderStats(); renderPendingTable(); renderAllTable(); renderBalanceTable(); renderHolidays();
+  // Populate encashment employee dropdown
+  getEmployees().forEach(e => {
+    const opt = document.createElement('option');
+    opt.value=e.id; opt.textContent=`${e.name} (${e.id})`; 
+    document.getElementById('enc-emp').appendChild(opt);
+  });
+});
+
+function renderStats() {
+  const leaves = getLeaves();
+  const pending = leaves.filter(l=>l.status==='pending');
+  document.getElementById('l-pending').textContent = pending.length;
+  document.getElementById('pending-count').textContent = pending.length;
+  document.getElementById('l-approved').textContent = leaves.filter(l=>l.status==='approved').length;
+  document.getElementById('l-onleave').textContent = getEmployees().filter(e=>e.status==='leave').length;
+}
+
+function renderPendingTable() {
+  const pending = getLeaves().filter(l=>l.status==='pending');
+  const wrap = document.getElementById('pending-table-wrap');
+  if(!pending.length){ wrap.innerHTML='<div style="text-align:center;padding:40px;color:#9ca3af;"><i class="fas fa-check-circle" style="font-size:32px;color:#00D084;"></i><div style="margin-top:12px;font-size:15px;font-weight:600;">All caught up!</div><div style="font-size:13px;margin-top:4px;">No pending leave approvals</div></div>'; return; }
+  wrap.innerHTML = `<div class="table-wrapper"><table><thead><tr><th>Employee</th><th>Leave Type</th><th>Duration</th><th>Days</th><th>Reason</th><th>Applied</th><th>Actions</th></tr></thead><tbody>${
+    pending.map(l=>`<tr>
+      <td><div class="emp-cell"><div class="emp-avatar">${getInitials(l.empName)}</div><div><div class="emp-name">${l.empName}</div><div class="emp-id">${l.empId}</div></div></div></td>
+      <td><span class="badge-status badge-pending">${typeNames[l.type]||l.type}</span></td>
+      <td style="font-size:12px;">${formatDate(l.from)} — ${formatDate(l.to)}</td>
+      <td><strong class="text-mono">${l.days}</strong></td>
+      <td style="font-size:12px;max-width:200px;">${l.reason}</td>
+      <td style="font-size:12px;">${formatDate(l.appliedOn)}</td>
+      <td><div class="btn-group">
+        <button class="btn btn-sm btn-success" onclick="openAction('${l.id}','approve')"><i class="fas fa-check"></i> Approve</button>
+        <button class="btn btn-sm btn-danger" onclick="openAction('${l.id}','reject')"><i class="fas fa-times"></i> Reject</button>
+      </div></td>
+    </tr>`).join('')
+  }</tbody></table></div>`;
+}
+
+function renderAllTable() {
+  let leaves = getLeaves();
+  const status = document.getElementById('filter-status-all')?.value;
+  const type = document.getElementById('filter-type-all')?.value;
+  if(status) leaves = leaves.filter(l=>l.status===status);
+  if(type) leaves = leaves.filter(l=>l.type===type);
+  document.getElementById('all-leave-table').innerHTML = leaves.map(l=>`<tr>
+    <td><div class="emp-cell"><div class="emp-avatar">${getInitials(l.empName)}</div><div><div class="emp-name">${l.empName}</div><div class="emp-id">${l.empId}</div></div></div></td>
+    <td>${typeNames[l.type]||l.type}</td>
+    <td>${formatDate(l.from)}</td><td>${formatDate(l.to)}</td>
+    <td class="text-mono fw-600">${l.days}d</td>
+    <td>${formatDate(l.appliedOn)}</td>
+    <td><span class="badge-status badge-${l.status}">${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span></td>
+    <td>${l.status==='pending'?`<div class="btn-group"><button class="btn btn-xs btn-success" onclick="openAction('${l.id}','approve')">✓</button><button class="btn btn-xs btn-danger" onclick="openAction('${l.id}','reject')">✗</button></div>`:'—'}</td>
+  </tr>`).join('');
+}
+
+function renderBalanceTable() {
+  document.getElementById('balance-table').innerHTML = getEmployees().slice(0,8).map(e => {
+    const b = getLeaveBalance(e.id);
+    return `<tr>
+      <td><div class="emp-cell"><div class="emp-avatar">${e.photo}</div><div><div class="emp-name">${e.name}</div><div class="emp-id">${e.id}</div></div></div></td>
+      <td>${e.department}</td>
+      <td><span class="text-mono">${b.AL?b.AL.total-b.AL.used:16}</span>/<span class="text-muted">${b.AL?b.AL.total:18}</span></td>
+      <td><span class="text-mono">${b.SL?b.SL.total-b.SL.used:10}</span>/<span class="text-muted">${b.SL?b.SL.total:12}</span></td>
+      <td><span class="text-mono">${b.CL?b.CL.total-b.CL.used:5}</span>/<span class="text-muted">${b.CL?b.CL.total:6}</span></td>
+      <td><span class="text-mono">${b.CO?b.CO.total-b.CO.used:5}</span>/<span class="text-muted">${b.CO?b.CO.total:5}</span></td>
+      <td><button class="btn btn-xs btn-secondary" onclick="showToast('Leave balance adjusted','success')">Adjust</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderHolidays() {
+  const holidays = JSON.parse(localStorage.getItem('hr_holidays')||'[]');
+  document.getElementById('holidays-list').innerHTML = `<div class="table-wrapper"><table><thead><tr><th>Date</th><th>Holiday</th><th>Day</th><th>Action</th></tr></thead><tbody>${
+    holidays.map(h=>`<tr>
+      <td class="text-mono">${formatDate(h.date)}</td>
+      <td><strong>${h.name}</strong></td>
+      <td>${new Date(h.date).toLocaleDateString('en-IN',{weekday:'short'})}</td>
+      <td><button class="btn btn-xs btn-danger" onclick="showToast('Holiday removed','success')"><i class="fas fa-trash"></i></button></td>
+    </tr>`).join('')
+  }</tbody></table></div>`;
+}
+
+function openAction(id, action) {
+  currentAction = { id, action };
+  const leave = getLeaves().find(l=>l.id===id);
+  document.getElementById('action-title').textContent = (action==='approve'?'Approve':'Reject') + ' Leave Request';
+  document.getElementById('action-detail').innerHTML = `<strong>${leave.empName}</strong> — ${typeNames[leave.type]||leave.type}<br><span style="color:#9ca3af;font-size:12px;">${formatDate(leave.from)} to ${formatDate(leave.to)} (${leave.days} days)</span>`;
+  const btn = document.getElementById('action-confirm-btn');
+  btn.className = `btn ${action==='approve'?'btn-success':'btn-danger'}`;
+  btn.textContent = action==='approve'?'✓ Approve':'✗ Reject';
+  document.getElementById('action-modal').classList.remove('hidden');
+}
+
+function confirmAction() {
+  if(!currentAction) return;
+  const leaves = getLeaves();
+  const leave = leaves.find(l=>l.id===currentAction.id);
+  if(leave){ leave.status = currentAction.action==='approve'?'approved':'rejected'; saveLeaves(leaves); }
+  document.getElementById('action-modal').classList.add('hidden');
+  renderStats(); renderPendingTable(); renderAllTable();
+  showToast(`Leave ${currentAction.action==='approve'?'approved':'rejected'} successfully`, currentAction.action==='approve'?'success':'error');
+}
+
+function openHolidayModal() { document.getElementById('holiday-modal').classList.remove('hidden'); }
+function addHoliday() {
+  const name = document.getElementById('h-name').value.trim();
+  const date = document.getElementById('h-date').value;
+  if(!name||!date){ showToast('Please fill all fields','error'); return; }
+  const holidays = JSON.parse(localStorage.getItem('hr_holidays')||'[]');
+  holidays.push({ date, name }); holidays.sort((a,b)=>a.date.localeCompare(b.date));
+  localStorage.setItem('hr_holidays', JSON.stringify(holidays));
+  document.getElementById('holiday-modal').classList.add('hidden');
+  renderHolidays(); showToast(`${name} added as a holiday!`,'success');
+}
+
+function calcEncashment() {
+  const empId = document.getElementById('enc-emp').value;
+  const days = parseInt(document.getElementById('enc-days').value)||0;
+  if(!empId||!days) return;
+  const emp = getEmployees().find(e=>e.id===empId);
+  if(!emp) return;
+  const perDay = Math.round(emp.salary/26);
+  const total = perDay * days;
+  const result = document.getElementById('enc-result');
+  result.classList.remove('hidden');
+  result.innerHTML = `<i class="fas fa-calculator"></i> <strong>₹${total.toLocaleString('en-IN')}</strong> (${days} days × ₹${perDay.toLocaleString('en-IN')}/day based on ₹${emp.salary.toLocaleString('en-IN')}/month basic)`;
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active'); document.getElementById('tab-'+tab).classList.add('active');
+}
+</script>
+</body>
+</html>

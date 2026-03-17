@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Job Descriptions — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Admin Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+      <a href="employees.html" class="nav-item"><i class="fas fa-users"></i><span>Employees</span></a>
+      <a href="attendance.html" class="nav-item"><i class="fas fa-calendar-check"></i><span>Attendance</span></a>
+      <a href="leave-admin.html" class="nav-item"><i class="fas fa-umbrella-beach"></i><span>Leave Management</span></a>
+      <div class="nav-section">Recruitment</div>
+      <a href="ats.html" class="nav-item"><i class="fas fa-robot"></i><span>ATS Tool</span></a>
+      <a href="job-descriptions.html" class="nav-item active"><i class="fas fa-briefcase"></i><span>Job Descriptions</span></a>
+      <div class="nav-section">HR Operations</div>
+      <a href="onboarding.html" class="nav-item"><i class="fas fa-user-plus"></i><span>Onboarding</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AD</div><div class="user-info"><div class="user-name sidebar-user-name">Admin</div><div class="user-role">Administrator</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="Search job descriptions..."></div>
+      <div class="header-actions"><div class="user-menu"><div class="user-avatar-sm">AD</div><div class="user-menu-info"><div class="user-menu-name">Admin</div></div></div></div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div><div class="page-title">Job Descriptions</div><div class="page-subtitle">Create and manage job descriptions with rich text editor</div></div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="loadTemplate()"><i class="fas fa-copy"></i> Use Template</button>
+          <button class="btn btn-primary" onclick="openJDModal()"><i class="fas fa-plus"></i> Create JD</button>
+        </div>
+      </div>
+
+      <div class="grid-cols-2-1">
+        <!-- JD List -->
+        <div>
+          <div id="jd-list"></div>
+        </div>
+
+        <!-- Template Library -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-book" style="color:#0A6ED1;margin-right:8px;"></i>Template Library</div></div>
+          <div class="card-body" style="padding:0;">
+            <div id="template-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JD Editor Modal -->
+<div class="modal-overlay hidden" id="jd-modal">
+  <div class="modal modal-lg" style="max-width:860px;">
+    <div class="modal-header"><div class="modal-title" id="jd-modal-title">Create Job Description</div><button class="modal-close" onclick="document.getElementById('jd-modal').classList.add('hidden')">×</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Job Title *</label><input type="text" class="form-control" id="jd-title" placeholder="e.g. Senior React Developer"></div>
+        <div class="form-group"><label class="form-label">Department</label><select class="form-control" id="jd-dept"><option>Engineering</option><option>Marketing</option><option>Finance</option><option>HR</option><option>Operations</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Location</label><select class="form-control" id="jd-loc"><option>Chennai</option><option>Mumbai</option><option>Bangalore</option><option>Hyderabad</option><option>Remote</option></select></div>
+        <div class="form-group"><label class="form-label">Employment Type</label><select class="form-control" id="jd-type"><option>Full-time</option><option>Part-time</option><option>Contract</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Job Description (Rich Text) *</label><div id="jd-editor" style="height:280px;background:white;"></div></div>
+      <div class="form-row mt-16">
+        <div class="form-group"><label class="form-label">Salary Range</label><input type="text" class="form-control" id="jd-salary" placeholder="e.g. 8-12 LPA"></div>
+        <div class="form-group"><label class="form-label">Visible To</label><select class="form-control" id="jd-visibility"><option>Internal Only</option><option>Public</option></select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('jd-modal').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-secondary" onclick="saveJD('draft')"><i class="fas fa-save"></i> Save Draft</button>
+      <button class="btn btn-primary" onclick="saveJD('published')"><i class="fas fa-paper-plane"></i> Publish</button>
+    </div>
+  </div>
+</div>
+
+<!-- View JD Modal -->
+<div class="modal-overlay hidden" id="view-jd-modal">
+  <div class="modal modal-lg" style="max-width:760px;">
+    <div class="modal-header"><div class="modal-title" id="view-jd-title">Job Description</div><button class="modal-close" onclick="document.getElementById('view-jd-modal').classList.add('hidden')">×</button></div>
+    <div class="modal-body" id="view-jd-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('view-jd-modal').classList.add('hidden')">Close</button>
+      <button class="btn btn-secondary" onclick="showToast('Link copied!','success')"><i class="fas fa-link"></i> Copy Link</button>
+      <button class="btn btn-primary" onclick="showToast('JD sent to ATS','success')"><i class="fas fa-paper-plane"></i> Post to ATS</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+let quill;
+const templates = [
+  { title:'Software Engineer', dept:'Engineering', content:`<h2>Software Engineer</h2><h3>About the Role</h3><p>We are looking for a talented Software Engineer to join our growing Engineering team. You will design, develop, and maintain high-quality software solutions.</p><h3>Responsibilities</h3><ul><li>Design and implement scalable web applications</li><li>Write clean, maintainable, well-documented code</li><li>Participate in code reviews and technical discussions</li><li>Collaborate with cross-functional teams</li><li>Troubleshoot and fix bugs efficiently</li></ul><h3>Requirements</h3><ul><li>3+ years of software development experience</li><li>Proficiency in JavaScript, React, or similar frameworks</li><li>Experience with RESTful APIs and databases</li><li>Strong problem-solving skills</li><li>B.Tech/B.E. in Computer Science or related field</li></ul><h3>Benefits</h3><ul><li>Competitive salary + performance bonus</li><li>Health & dental insurance</li><li>Flexible work hours + WFH options</li><li>Learning & development budget</li></ul>` },
+  { title:'Marketing Manager', dept:'Marketing', content:`<h2>Marketing Manager</h2><h3>About the Role</h3><p>Lead our marketing initiatives and drive brand growth through strategic campaigns and data-driven decisions.</p><h3>Responsibilities</h3><ul><li>Develop and execute marketing strategies</li><li>Manage digital marketing campaigns (SEO, SEM, Social)</li><li>Analyze campaign performance and optimize ROI</li><li>Lead and mentor the marketing team</li><li>Manage marketing budget effectively</li></ul><h3>Requirements</h3><ul><li>5+ years of marketing experience</li><li>Proven track record in digital marketing</li><li>Strong analytical and communication skills</li><li>MBA in Marketing preferred</li></ul>` },
+  { title:'Financial Analyst', dept:'Finance', content:`<h2>Financial Analyst</h2><h3>About the Role</h3><p>Join our Finance team to analyze financial data, prepare reports, and provide actionable insights to drive business decisions.</p><h3>Responsibilities</h3><ul><li>Prepare financial reports and presentations</li><li>Conduct variance analysis and forecasting</li><li>Support budgeting and planning processes</li><li>Maintain financial models and dashboards</li></ul><h3>Requirements</h3><ul><li>2-4 years of financial analysis experience</li><li>Advanced Excel and SAP skills</li><li>CA/MBA Finance preferred</li></ul>` },
+  { title:'HR Business Partner', dept:'HR', content:`<h2>HR Business Partner</h2><h3>About the Role</h3><p>Partner with business leaders to develop and implement HR strategies that support organizational goals and employee engagement.</p><h3>Responsibilities</h3><ul><li>Partner with department heads on HR initiatives</li><li>Drive talent acquisition and retention strategies</li><li>Manage employee relations and conflict resolution</li><li>Implement performance management processes</li></ul><h3>Requirements</h3><ul><li>5+ years in HR Business Partner or HR Generalist role</li><li>Strong knowledge of labor laws and compliance</li><li>MBA/PGDM in HR preferred</li></ul>` },
+  { title:'Product Manager', dept:'Engineering', content:`<h2>Product Manager</h2><h3>About the Role</h3><p>Define and drive the product vision, strategy, and roadmap to deliver outstanding user experiences and business value.</p><h3>Responsibilities</h3><ul><li>Define product vision, strategy, and roadmap</li><li>Gather and prioritize product requirements</li><li>Work closely with engineering and design teams</li><li>Analyze market trends and competitive landscape</li></ul><h3>Requirements</h3><ul><li>3+ years of product management experience</li><li>Experience with Agile/Scrum methodologies</li><li>Strong analytical and communication skills</li></ul>` }
+];
+
+const savedJDs = [
+  { id:'JD001', title:'Senior React Developer', dept:'Engineering', loc:'Chennai', type:'Full-time', salary:'8-12 LPA', status:'published', content:templates[0].content, visibility:'Public', createdAt:'2024-12-01' },
+  { id:'JD002', title:'Digital Marketing Manager', dept:'Marketing', loc:'Mumbai', type:'Full-time', salary:'10-14 LPA', status:'published', content:templates[1].content, visibility:'Internal Only', createdAt:'2024-12-05' },
+  { id:'JD003', title:'Financial Analyst', dept:'Finance', loc:'Hyderabad', type:'Full-time', salary:'6-9 LPA', status:'draft', content:templates[2].content, visibility:'Internal Only', createdAt:'2024-12-10' }
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  Auth.requireAdmin(); renderUserInfo();
+  quill = new Quill('#jd-editor', { theme: 'snow', modules: { toolbar: [[{header:[1,2,3,false]}],['bold','italic','underline'],['link'],['clean'],['blockquote'],['list','bullet']] } });
+  renderJDList(); renderTemplates();
+});
+
+function renderJDList() {
+  const jds = JSON.parse(localStorage.getItem('hr_jds') || JSON.stringify(savedJDs));
+  document.getElementById('jd-list').innerHTML = jds.map(jd => `
+    <div class="card mb-16" style="border-left:4px solid ${jd.status==='published'?'#00D084':'#F0AB00'};">
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+          <div>
+            <div style="font-size:15px;font-weight:700;">${jd.title}</div>
+            <div style="font-size:12px;color:#9ca3af;margin-top:3px;">${jd.dept} · ${jd.loc} · ${jd.type} · ${jd.salary}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge-status ${jd.status==='published'?'badge-active':'badge-pending'}">${jd.status==='published'?'Published':'Draft'}</span>
+            <span class="chip chip-gray" style="font-size:10px;"><i class="fas ${jd.visibility==='Public'?'fa-globe':'fa-lock'}" style="margin-right:3px;"></i>${jd.visibility}</span>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#6b7280;margin-bottom:12px;">Created: ${formatDate(jd.createdAt)}</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-secondary" onclick="viewJD('${jd.id}')"><i class="fas fa-eye"></i> View</button>
+          <button class="btn btn-sm btn-secondary" onclick="editJD('${jd.id}')"><i class="fas fa-edit"></i> Edit</button>
+          <button class="btn btn-sm ${jd.status==='published'?'btn-warning':'btn-success'}" onclick="toggleJDStatus('${jd.id}')">
+            <i class="fas ${jd.status==='published'?'fa-pause':'fa-play'}"></i> ${jd.status==='published'?'Unpublish':'Publish'}
+          </button>
+          <button class="btn btn-sm btn-secondary" onclick="shareJD('${jd.id}')"><i class="fas fa-link"></i> Share</button>
+          <button class="btn btn-sm btn-primary" onclick="postToATS('${jd.id}')"><i class="fas fa-robot"></i> Post to ATS</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderTemplates() {
+  document.getElementById('template-list').innerHTML = templates.map((t,i) => `
+    <div style="padding:12px 16px;border-bottom:1px solid #f3f4f6;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='#f5f6f7'" onmouseout="this.style.background=''" onclick="applyTemplate(${i})">
+      <div style="font-size:13px;font-weight:600;">${t.title}</div>
+      <div style="font-size:11px;color:#9ca3af;margin-top:2px;">${t.dept} · Click to use</div>
+    </div>`).join('');
+}
+
+function openJDModal(jd) {
+  document.getElementById('jd-modal-title').textContent = jd ? 'Edit Job Description' : 'Create Job Description';
+  if(jd) {
+    document.getElementById('jd-title').value = jd.title;
+    document.getElementById('jd-dept').value = jd.dept;
+    document.getElementById('jd-loc').value = jd.loc;
+    document.getElementById('jd-type').value = jd.type;
+    document.getElementById('jd-salary').value = jd.salary;
+    document.getElementById('jd-visibility').value = jd.visibility;
+    quill.root.innerHTML = jd.content;
+  } else {
+    document.getElementById('jd-title').value = '';
+    quill.root.innerHTML = '';
+  }
+  document.getElementById('jd-modal').classList.remove('hidden');
+}
+
+function editJD(id) {
+  const jds = JSON.parse(localStorage.getItem('hr_jds') || JSON.stringify(savedJDs));
+  const jd = jds.find(j=>j.id===id);
+  if(jd) openJDModal(jd);
+}
+
+function viewJD(id) {
+  const jds = JSON.parse(localStorage.getItem('hr_jds') || JSON.stringify(savedJDs));
+  const jd = jds.find(j=>j.id===id);
+  if(!jd) return;
+  document.getElementById('view-jd-title').textContent = jd.title;
+  document.getElementById('view-jd-body').innerHTML = `
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+      <span class="chip chip-blue"><i class="fas fa-building"></i> ${jd.dept}</span>
+      <span class="chip chip-blue"><i class="fas fa-map-marker-alt"></i> ${jd.loc}</span>
+      <span class="chip chip-green"><i class="fas fa-briefcase"></i> ${jd.type}</span>
+      <span class="chip chip-green"><i class="fas fa-coins"></i> ${jd.salary}</span>
+    </div>
+    <div style="font-size:13px;line-height:1.7;">${jd.content}</div>`;
+  document.getElementById('view-jd-modal').classList.remove('hidden');
+}
+
+function saveJD(status) {
+  const title = document.getElementById('jd-title').value.trim();
+  if(!title){ showToast('Job title required','error'); return; }
+  const jds = JSON.parse(localStorage.getItem('hr_jds') || JSON.stringify(savedJDs));
+  const newJD = {
+    id: 'JD' + Date.now().toString().slice(-6), title,
+    dept: document.getElementById('jd-dept').value,
+    loc: document.getElementById('jd-loc').value,
+    type: document.getElementById('jd-type').value,
+    salary: document.getElementById('jd-salary').value,
+    visibility: document.getElementById('jd-visibility').value,
+    content: quill.root.innerHTML, status,
+    createdAt: new Date().toISOString().split('T')[0]
+  };
+  jds.push(newJD);
+  localStorage.setItem('hr_jds', JSON.stringify(jds));
+  document.getElementById('jd-modal').classList.add('hidden');
+  renderJDList();
+  showToast(`JD ${status==='published'?'published':'saved as draft'} successfully!`, 'success');
+}
+
+function toggleJDStatus(id) {
+  const jds = JSON.parse(localStorage.getItem('hr_jds') || JSON.stringify(savedJDs));
+  const jd = jds.find(j=>j.id===id);
+  if(jd){ jd.status = jd.status==='published'?'draft':'published'; localStorage.setItem('hr_jds',JSON.stringify(jds)); renderJDList(); showToast(`JD ${jd.status}`,'success'); }
+}
+
+function applyTemplate(idx) {
+  const t = templates[idx];
+  document.getElementById('jd-title').value = t.title;
+  document.getElementById('jd-dept').value = t.dept;
+  quill.root.innerHTML = t.content;
+  openJDModal();
+  showToast(`Template "${t.title}" loaded!`,'success');
+}
+function loadTemplate() { document.querySelector('.card').scrollIntoView(); showToast('Select a template from the library →','info'); }
+function shareJD(id) { navigator.clipboard.writeText(`https://hrconnect.pro/jobs/${id}`).then(()=>showToast('Public link copied!','success')); }
+function postToATS(id) { showToast('JD sent to ATS and job posted!','success'); setTimeout(()=>window.location.href='ats.html',1500); }
+</script>
+</body>
+</html>

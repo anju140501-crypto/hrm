@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Apply Leave — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Employee Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">My Space</div>
+      <a href="dashboard.html" class="nav-item"><i class="fas fa-th-large"></i><span>My Dashboard</span></a>
+      <a href="my-attendance.html" class="nav-item"><i class="fas fa-calendar-check"></i><span>My Attendance</span></a>
+      <a href="apply-leave.html" class="nav-item active"><i class="fas fa-umbrella-beach"></i><span>Leave</span></a>
+      <a href="my-profile.html" class="nav-item"><i class="fas fa-user-circle"></i><span>My Profile</span></a>
+      <div class="nav-section">Company</div>
+      <a href="#" class="nav-item"><i class="fas fa-briefcase"></i><span>Job Openings</span></a>
+      <a href="#" class="nav-item"><i class="fas fa-bullhorn"></i><span>Announcements</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AS</div><div class="user-info"><div class="user-name sidebar-user-name">Arjun Sharma</div><div class="user-role">Employee</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="Search..."></div>
+      <div class="header-actions"><div class="user-menu"><div class="user-avatar-sm header-user-avatar">AS</div><div class="user-menu-info"><div class="user-menu-name header-user-name">Arjun Sharma</div></div></div></div>
+    </header>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div><div class="page-title">Leave Management</div><div class="page-subtitle">Apply for leave and track your leave history</div></div>
+      </div>
+
+      <!-- Leave Balance Cards -->
+      <div class="leave-balance-grid mb-24" id="balance-cards"></div>
+
+      <div class="grid-cols-2-1">
+        <!-- Apply Form -->
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-paper-plane" style="color:#0A6ED1;margin-right:8px;"></i>Apply for Leave</div></div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">Leave Type *</label>
+              <select class="form-control" id="leave-type" onchange="updateBalance()">
+                <option value="">Select leave type...</option>
+                <option value="AL">Annual Leave</option>
+                <option value="SL">Sick Leave</option>
+                <option value="CL">Casual Leave</option>
+                <option value="ML">Maternity Leave</option>
+                <option value="PL">Paternity Leave</option>
+                <option value="CO">Compensatory Off</option>
+                <option value="LOP">Loss of Pay</option>
+              </select>
+            </div>
+
+            <div id="balance-alert" class="hidden" style="margin-bottom:12px;"></div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">From Date *</label>
+                <input type="text" class="form-control" id="leave-from" placeholder="Select start date">
+              </div>
+              <div class="form-group">
+                <label class="form-label">To Date *</label>
+                <input type="text" class="form-control" id="leave-to" placeholder="Select end date">
+              </div>
+            </div>
+
+            <div id="days-calc" class="hidden">
+              <div class="alert alert-info" id="days-info"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Reason *</label>
+              <textarea class="form-control" id="leave-reason" rows="3" placeholder="Briefly describe the reason for your leave..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Supporting Document (Optional)</label>
+              <div class="upload-area" onclick="this.querySelector('input').click()">
+                <div class="upload-icon"><i class="fas fa-paperclip"></i></div>
+                <div class="upload-text">Attach medical certificate or other supporting document</div>
+                <input type="file" accept=".pdf,.jpg,.png,.doc" style="display:none" onchange="this.parentElement.querySelector('.upload-text').textContent='✓ '+this.files[0].name">
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end;">
+              <button class="btn btn-secondary" onclick="resetForm()"><i class="fas fa-times"></i> Reset</button>
+              <button class="btn btn-primary" onclick="submitLeave()"><i class="fas fa-paper-plane"></i> Submit Application</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Policy Info -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-info-circle" style="color:#0A6ED1;margin-right:8px;"></i>Leave Policy</div></div>
+            <div class="card-body">
+              <div class="stat-row"><span class="stat-label">Annual Leave</span><span class="stat-value">18 days/year</span></div>
+              <div class="stat-row"><span class="stat-label">Sick Leave</span><span class="stat-value">12 days/year</span></div>
+              <div class="stat-row"><span class="stat-label">Casual Leave</span><span class="stat-value">6 days/year</span></div>
+              <div class="stat-row"><span class="stat-label">Maternity Leave</span><span class="stat-value">180 days</span></div>
+              <div class="stat-row"><span class="stat-label">Paternity Leave</span><span class="stat-value">15 days</span></div>
+              <div class="stat-row"><span class="stat-label">Comp Off Validity</span><span class="stat-value">30 days</span></div>
+              <div class="divider"></div>
+              <div style="font-size:11px;color:#9ca3af;">📌 Leave year: Jan – Dec<br>📌 Min 2 days notice for CL<br>📌 Medical cert required for SL > 2 days<br>📌 Leave encashment: Upto 10 days AL</div>
+            </div>
+          </div>
+
+          <!-- Team Calendar -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Team on Leave</div></div>
+            <div class="card-body" id="team-on-leave"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leave History -->
+      <div class="card mt-24">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-history" style="color:#0A6ED1;margin-right:8px;"></i>My Leave History</div>
+          <select class="form-control" style="width:auto;" id="hist-filter" onchange="renderHistory()">
+            <option value="">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Leave Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Applied On</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="leave-history-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+const typeNames = {AL:'Annual Leave',SL:'Sick Leave',CL:'Casual Leave',ML:'Maternity Leave',PL:'Paternity Leave',CO:'Comp Off',LOP:'Loss of Pay'};
+let empId, empBalance;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const session = Auth.requireEmployee();
+  renderUserInfo();
+  empId = session.user.id || 'EMP-2024-0001';
+  empBalance = getLeaveBalance(empId);
+  renderBalanceCards();
+  renderHistory();
+  renderTeamOnLeave();
+
+  const fp = flatpickr('#leave-from', { dateFormat:'Y-m-d', onChange: calcDays });
+  flatpickr('#leave-to', { dateFormat:'Y-m-d', onChange: calcDays });
+});
+
+function renderBalanceCards() {
+  const types = [
+    {k:'AL',label:'Annual Leave',icon:'fa-sun',color:'#0A6ED1'},
+    {k:'SL',label:'Sick Leave',icon:'fa-thermometer-half',color:'#FF5733'},
+    {k:'CL',label:'Casual Leave',icon:'fa-coffee',color:'#00D084'},
+    {k:'CO',label:'Comp Off',icon:'fa-exchange-alt',color:'#F0AB00'},
+    {k:'ML',label:'Maternity',icon:'fa-baby',color:'#6B3FA0'},
+    {k:'PL',label:'Paternity',icon:'fa-child',color:'#354A5E'}
+  ];
+  document.getElementById('balance-cards').innerHTML = types.map(t => {
+    const b = empBalance[t.k] || {total:10,used:2};
+    const avail = b.total - b.used;
+    const pct = Math.min(100,(b.used/Math.max(b.total,1))*100);
+    return `<div class="leave-balance-card" style="border-top:3px solid ${t.color};">
+      <div class="leave-balance-type"><i class="fas ${t.icon}" style="color:${t.color};margin-right:6px;"></i>${t.label}</div>
+      <div class="leave-balance-numbers"><span class="leave-balance-used" style="color:${t.color};">${avail}</span><span class="leave-balance-total"> / ${b.total} days</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${100-pct}%;background:${t.color};"></div></div>
+      <div style="font-size:11px;color:#9ca3af;margin-top:6px;">${b.used} used · ${avail} available</div>
+    </div>`;
+  }).join('');
+}
+
+function updateBalance() {
+  const type = document.getElementById('leave-type').value;
+  if(!type) return;
+  const b = empBalance[type];
+  if(!b) return;
+  const avail = b.total - b.used;
+  const alert = document.getElementById('balance-alert');
+  alert.classList.remove('hidden');
+  alert.innerHTML = `<div class="alert ${avail>0?'alert-info':'alert-warning'}"><i class="fas ${avail>0?'fa-info-circle':'fa-exclamation-triangle'}"></i> <strong>${typeNames[type]}</strong>: You have <strong>${avail}</strong> day${avail!==1?'s':''} available.</div>`;
+}
+
+function calcDays() {
+  const from = document.getElementById('leave-from').value;
+  const to = document.getElementById('leave-to').value;
+  if(!from || !to) return;
+  let days = 0;
+  const start = new Date(from), end = new Date(to);
+  const holidays = JSON.parse(localStorage.getItem('hr_holidays')||'[]').map(h=>h.date);
+  for(let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) {
+    const dow = d.getDay();
+    if(dow!==0 && dow!==6 && !holidays.includes(d.toISOString().split('T')[0])) days++;
+  }
+  const info = document.getElementById('days-info');
+  document.getElementById('days-calc').classList.remove('hidden');
+  const type = document.getElementById('leave-type').value;
+  const avail = type && empBalance[type] ? empBalance[type].total - empBalance[type].used : 999;
+  if(days > avail && type !== 'LOP') {
+    info.className = 'alert alert-warning';
+    info.innerHTML = `<i class="fas fa-exclamation-triangle"></i> <strong>${days} working days</strong> requested, but only <strong>${avail}</strong> days available. Difference will be treated as Loss of Pay.`;
+  } else {
+    info.className = 'alert alert-success';
+    info.innerHTML = `<i class="fas fa-check-circle"></i> <strong>${days} working day${days!==1?'s':''}</strong> (excluding weekends & holidays). Your balance will be <strong>${Math.max(0,avail-days)}</strong> days after approval.`;
+  }
+}
+
+function submitLeave() {
+  const type = document.getElementById('leave-type').value;
+  const from = document.getElementById('leave-from').value;
+  const to = document.getElementById('leave-to').value;
+  const reason = document.getElementById('leave-reason').value.trim();
+  if(!type){ showToast('Please select leave type','error'); return; }
+  if(!from || !to){ showToast('Please select dates','error'); return; }
+  if(!reason){ showToast('Please provide a reason','error'); return; }
+  if(new Date(to) < new Date(from)){ showToast('End date must be after start date','error'); return; }
+
+  let days = 0;
+  const start = new Date(from), end = new Date(to);
+  for(let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) { const dow = d.getDay(); if(dow!==0&&dow!==6) days++; }
+
+  const leaves = getLeaves();
+  const newLeave = {
+    id: 'LA' + Date.now().toString().slice(-6),
+    empId, empName: Auth.getSession().user.name,
+    type, from, to, days, reason, status:'pending',
+    appliedOn: new Date().toISOString().split('T')[0]
+  };
+  leaves.push(newLeave); saveLeaves(leaves);
+  resetForm(); renderHistory();
+  showToast(`Leave application submitted! Your manager will review shortly.`,'success');
+}
+
+function resetForm() {
+  document.getElementById('leave-type').value='';
+  document.getElementById('leave-from').value='';
+  document.getElementById('leave-to').value='';
+  document.getElementById('leave-reason').value='';
+  document.getElementById('balance-alert').classList.add('hidden');
+  document.getElementById('days-calc').classList.add('hidden');
+}
+
+function renderHistory() {
+  const filter = document.getElementById('hist-filter').value;
+  let leaves = getLeaves().filter(l=>l.empId===empId);
+  if(filter) leaves = leaves.filter(l=>l.status===filter);
+  document.getElementById('leave-history-table').innerHTML = leaves.length ? leaves.map(l=>`<tr>
+    <td><span class="badge-status badge-primary">${typeNames[l.type]||l.type}</span></td>
+    <td>${formatDate(l.from)}</td><td>${formatDate(l.to)}</td>
+    <td class="text-mono fw-600">${l.days}d</td>
+    <td style="max-width:180px;font-size:12px;">${l.reason}</td>
+    <td style="font-size:12px;">${formatDate(l.appliedOn)}</td>
+    <td><span class="badge-status badge-${l.status}">${l.status.charAt(0).toUpperCase()+l.status.slice(1)}</span></td>
+    <td>${l.status==='pending'?`<button class="btn btn-xs btn-danger" onclick="cancelLeave('${l.id}')"><i class="fas fa-times"></i> Cancel</button>`:'—'}</td>
+  </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;padding:30px;color:#9ca3af;">No leave applications found</td></tr>';
+}
+
+function cancelLeave(id) {
+  showConfirm('Cancel this leave request?', () => {
+    const leaves = getLeaves();
+    const l = leaves.find(x=>x.id===id);
+    if(l){ l.status='cancelled'; saveLeaves(leaves); renderHistory(); showToast('Leave request cancelled','success'); }
+  });
+}
+
+function renderTeamOnLeave() {
+  const onLeave = getEmployees().filter(e=>e.status==='leave').slice(0,3);
+  document.getElementById('team-on-leave').innerHTML = onLeave.length ? onLeave.map(e=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f3f4f6;">
+      <div class="emp-avatar" style="width:28px;height:28px;font-size:11px;">${e.photo}</div>
+      <div style="flex:1;"><div style="font-size:12px;font-weight:600;">${e.name}</div><div style="font-size:11px;color:#9ca3af;">On leave</div></div>
+    </div>`).join('') : '<div style="text-align:center;font-size:12px;color:#9ca3af;padding:12px;">No one on leave currently</div>';
+}
+</script>
+</body>
+</html>

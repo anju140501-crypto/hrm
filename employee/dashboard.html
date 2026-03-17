@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>My Dashboard — HRConnect Pro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo"><div class="logo-icon">HR</div><div><div class="logo-text">HRConnect Pro</div><div class="logo-sub">Employee Portal</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">My Space</div>
+      <a href="dashboard.html" class="nav-item active"><i class="fas fa-th-large"></i><span>My Dashboard</span></a>
+      <a href="my-attendance.html" class="nav-item"><i class="fas fa-calendar-check"></i><span>My Attendance</span></a>
+      <a href="apply-leave.html" class="nav-item"><i class="fas fa-umbrella-beach"></i><span>Leave</span></a>
+      <a href="my-profile.html" class="nav-item"><i class="fas fa-user-circle"></i><span>My Profile</span></a>
+      <div class="nav-section">Company</div>
+      <a href="#" class="nav-item"><i class="fas fa-briefcase"></i><span>Job Openings</span></a>
+      <a href="#" class="nav-item"><i class="fas fa-bullhorn"></i><span>Announcements</span></a>
+      <a href="#" class="nav-item"><i class="fas fa-users"></i><span>My Team</span></a>
+    </nav>
+    <div class="sidebar-footer" onclick="Auth.logout()"><div class="user-avatar sidebar-user-avatar">AS</div><div class="user-info"><div class="user-name sidebar-user-name">Arjun Sharma</div><div class="user-role sidebar-user-role">Senior Developer</div></div><i class="fas fa-sign-out-alt" style="color:rgba(255,255,255,0.4);font-size:14px;"></i></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-search"><i class="fas fa-search"></i><input type="text" placeholder="Search..."></div>
+      <div class="header-actions">
+        <button class="icon-btn"><i class="fas fa-bell"></i><span class="badge">1</span></button>
+        <div class="user-menu"><div class="user-avatar-sm header-user-avatar">AS</div><div class="user-menu-info"><div class="user-menu-name header-user-name">Arjun Sharma</div><div class="user-menu-role header-user-role">Employee</div></div></div>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Greeting + Today Check-in -->
+      <div class="card mb-24" style="background:linear-gradient(135deg,#0A6ED1,#0A3D6B);color:white;border:none;">
+        <div class="card-body">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+            <div>
+              <div style="font-size:22px;font-weight:700;" id="emp-greeting">Good morning, Arjun! 👋</div>
+              <div style="opacity:0.75;font-size:13px;margin-top:4px;" id="today-info">Today is Tuesday, 17 December 2024</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:12px;">
+                <div id="checkin-status" style="background:rgba(255,255,255,0.15);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;">
+                  <i class="fas fa-clock" style="margin-right:5px;"></i><span id="status-text">Not checked in yet</span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div style="text-align:center;padding:14px 20px;background:rgba(255,255,255,0.1);border-radius:10px;">
+                <div style="font-size:28px;font-weight:900;font-family:'IBM Plex Mono',monospace;" id="live-time">00:00</div>
+                <div style="font-size:11px;opacity:0.7;margin-top:2px;">Current Time</div>
+              </div>
+              <div>
+                <button id="checkin-btn" class="btn" style="background:#00D084;color:white;padding:10px 20px;font-size:13px;font-weight:700;" onclick="checkIn()">
+                  <i class="fas fa-sign-in-alt"></i> Check In via Teams
+                </button>
+                <div style="font-size:11px;opacity:0.6;text-align:center;margin-top:4px;">Join today's standup</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid mb-24">
+        <div class="kpi-card"><div class="kpi-icon green"><i class="fas fa-calendar-check"></i></div><div><div class="kpi-value" id="days-present">14</div><div class="kpi-label">Days Present</div><div class="kpi-change up">This Month</div></div></div>
+        <div class="kpi-card" onclick="window.location.href='apply-leave.html'" style="cursor:pointer;"><div class="kpi-icon blue"><i class="fas fa-umbrella-beach"></i></div><div><div class="kpi-value" id="leave-balance">16</div><div class="kpi-label">Annual Leave Left</div><div class="kpi-change up">of 18 days</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon amber"><i class="fas fa-clock"></i></div><div><div class="kpi-value">09:05</div><div class="kpi-label">Avg Check-in</div><div class="kpi-change up">This Week</div></div></div>
+        <div class="kpi-card"><div class="kpi-icon purple"><i class="fas fa-tasks"></i></div><div><div class="kpi-value" id="pending-count">1</div><div class="kpi-label">Pending Requests</div><div class="kpi-change down">Leave application</div></div></div>
+      </div>
+
+      <div class="grid-cols-3-1">
+        <!-- Main Col -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Weekly Hours Chart -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-chart-bar" style="color:#0A6ED1;margin-right:8px;"></i>This Week — Hours Worked</div></div>
+            <div class="card-body"><canvas id="weekChart" height="120"></canvas></div>
+          </div>
+
+          <!-- My Payslips -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-file-invoice-dollar" style="color:#0A6ED1;margin-right:8px;"></i>Recent Payslips</div><a href="#" class="btn btn-sm btn-secondary">View All</a></div>
+            <div class="card-body" style="padding:0;">
+              <table><thead><tr><th>Month</th><th>CTC</th><th>Net Pay</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td>November 2024</td><td class="text-mono">₹1,02,000</td><td class="text-mono fw-600" style="color:#00a067;">₹81,350</td><td><span class="badge-status badge-active">Paid</span></td><td><button class="btn btn-xs btn-secondary" onclick="downloadPayslip()"><i class="fas fa-download"></i></button></td></tr>
+                <tr><td>October 2024</td><td class="text-mono">₹1,02,000</td><td class="text-mono fw-600" style="color:#00a067;">₹81,350</td><td><span class="badge-status badge-active">Paid</span></td><td><button class="btn btn-xs btn-secondary" onclick="downloadPayslip()"><i class="fas fa-download"></i></button></td></tr>
+                <tr><td>September 2024</td><td class="text-mono">₹1,02,000</td><td class="text-mono fw-600" style="color:#00a067;">₹81,350</td><td><span class="badge-status badge-active">Paid</span></td><td><button class="btn btn-xs btn-secondary" onclick="downloadPayslip()"><i class="fas fa-download"></i></button></td></tr>
+              </tbody></table>
+            </div>
+          </div>
+
+          <!-- Announcements -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-bullhorn" style="color:#F0AB00;margin-right:8px;"></i>HR Announcements</div></div>
+            <div class="card-body">
+              <div class="activity-item"><div class="activity-dot" style="background:#0A6ED1;"></div><div class="activity-text"><strong>Performance Review Cycle</strong> — Annual appraisals begin Jan 6, 2025. Please complete your self-assessment.</div><div class="activity-time">Dec 15</div></div>
+              <div class="activity-item"><div class="activity-dot" style="background:#00D084;"></div><div class="activity-text"><strong>Holiday List 2025</strong> — Company holiday calendar for 2025 has been published. Check the leave portal.</div><div class="activity-time">Dec 10</div></div>
+              <div class="activity-item"><div class="activity-dot" style="background:#F0AB00;"></div><div class="activity-text"><strong>WFH Policy Update</strong> — Work-from-home policy updated. Max 3 days/week for Engineering team.</div><div class="activity-time">Dec 5</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side Col -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- Leave Balance -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Leave Balances</div><a href="apply-leave.html" class="btn btn-xs btn-primary">Apply</a></div>
+            <div class="card-body" id="leave-summary"></div>
+          </div>
+
+          <!-- Upcoming Holidays -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-calendar-star" style="color:#6B3FA0;margin-right:8px;"></i>Upcoming Holidays</div></div>
+            <div class="card-body" id="holidays-widget"></div>
+          </div>
+
+          <!-- My Team -->
+          <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-users" style="color:#0A6ED1;margin-right:8px;"></i>My Team</div></div>
+            <div class="card-body" id="team-widget"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+let checkedIn = false, checkInTime = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const session = Auth.requireEmployee();
+  renderUserInfo();
+  const emp = session.user;
+  const hr = new Date().getHours();
+  const greet = hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+  document.getElementById('emp-greeting').textContent = `${greet}, ${emp.name.split(' ')[0]}! 👋`;
+  document.getElementById('today-info').textContent = `Today is ${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`;
+  startClock();
+  renderLeaveBalance(emp.id || 'EMP-2024-0001');
+  renderHolidays();
+  renderTeam(emp);
+  initWeekChart();
+});
+
+function startClock() {
+  function tick() {
+    const now = new Date();
+    document.getElementById('live-time').textContent = now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
+    if(checkedIn && checkInTime) {
+      const diff = Math.floor((now-checkInTime)/60000);
+      document.getElementById('status-text').textContent = `Checked in at ${checkInTime.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})} · ${Math.floor(diff/60)}h ${diff%60}m worked`;
+    }
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+function checkIn() {
+  if(!checkedIn) {
+    checkedIn = true; checkInTime = new Date();
+    const btn = document.getElementById('checkin-btn');
+    btn.style.background = '#FF5733';
+    btn.innerHTML = '<i class="fas fa-sign-out-alt"></i> Check Out';
+    btn.onclick = checkOut;
+    document.getElementById('checkin-status').style.background = 'rgba(0,208,132,0.2)';
+    showToast('✓ Checked in via Teams! Have a productive day!','success');
+  }
+}
+
+function checkOut() {
+  checkedIn = false;
+  const btn = document.getElementById('checkin-btn');
+  btn.style.background = '#00D084';
+  btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Check In via Teams';
+  btn.onclick = checkIn;
+  document.getElementById('status-text').textContent = 'Checked out — See you tomorrow!';
+  showToast('Checked out. Total today: 8h 45m','success');
+}
+
+function renderLeaveBalance(empId) {
+  const bal = getLeaveBalance(empId);
+  const types = [{k:'AL',label:'Annual',color:'blue'},{k:'SL',label:'Sick',color:'red'},{k:'CL',label:'Casual',color:'green'},{k:'CO',label:'Comp Off',color:'amber'}];
+  document.getElementById('leave-summary').innerHTML = types.map(t => {
+    const b = bal[t.k] || {total:10,used:2};
+    const pct = Math.min(100,(b.used/b.total)*100);
+    return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:12px;font-weight:600;">${t.label}</span><span style="font-size:12px;font-family:'IBM Plex Mono',monospace;"><strong>${b.total-b.used}</strong>/${b.total}</span></div><div class="progress-bar"><div class="progress-fill ${t.color}" style="width:${100-pct}%;"></div></div></div>`;
+  }).join('');
+}
+
+function renderHolidays() {
+  const holidays = [
+    {date:'2024-12-25',name:'Christmas'},
+    {date:'2025-01-01',name:'New Year'},
+    {date:'2025-01-14',name:'Pongal'},
+    {date:'2025-01-26',name:'Republic Day'}
+  ];
+  document.getElementById('holidays-widget').innerHTML = holidays.map(h => {
+    const d = new Date(h.date);
+    const diff = Math.ceil((d-new Date())/86400000);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f3f4f6;">
+      <div style="width:36px;height:36px;background:#f0f7ff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">${d.getDate()}</div>
+      <div style="flex:1;"><div style="font-size:12px;font-weight:600;">${h.name}</div><div style="font-size:11px;color:#9ca3af;">${d.toLocaleDateString('en-IN',{month:'short',day:'numeric',year:'numeric'})}</div></div>
+      <span style="font-size:11px;background:#f0f7ff;color:#0A6ED1;padding:2px 7px;border-radius:10px;">${diff<=0?'Today':diff+'d'}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderTeam(emp) {
+  const emps = getEmployees().filter(e => e.department === (emp.department || 'Engineering') && e.id !== emp.id).slice(0,5);
+  document.getElementById('team-widget').innerHTML = emps.map(e => `
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f3f4f6;">
+      <div class="emp-avatar" style="width:30px;height:30px;font-size:11px;flex-shrink:0;">${e.photo}</div>
+      <div style="flex:1;"><div style="font-size:12px;font-weight:600;">${e.name}</div><div style="font-size:11px;color:#9ca3af;">${e.designation}</div></div>
+      <div style="width:8px;height:8px;border-radius:50%;background:${e.status==='active'?'#00D084':'#F0AB00'};flex-shrink:0;"></div>
+    </div>`).join('');
+}
+
+function initWeekChart() {
+  new Chart(document.getElementById('weekChart'), {
+    type:'bar',
+    data:{
+      labels:['Mon','Tue','Wed','Thu','Fri'],
+      datasets:[{label:'Hours Worked',data:[8.5,9,7.5,8,8.75],backgroundColor:['#0A6ED1','#0A6ED1','#F0AB00','#0A6ED1','#0A6ED1'],borderRadius:4}]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:0,max:12,ticks:{callback:v=>v+'h'}}}}
+  });
+}
+
+function downloadPayslip() { showToast('Payslip downloaded as PDF','success'); }
+</script>
+</body>
+</html>

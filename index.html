@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRConnect Pro — Login</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+@keyframes slideInRight { from { transform:translateX(20px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+.login-error { color: #FF5733; font-size: 12px; margin-top: 6px; display: none; }
+.lockout-msg { background: rgba(255,87,51,0.1); border: 1px solid rgba(255,87,51,0.3); border-radius: 6px; padding: 10px 14px; font-size: 12px; color: #cc4425; margin-bottom: 16px; display: none; text-align: center; }
+.demo-creds { background: #f0f7ff; border: 1px solid #c7dff7; border-radius: 8px; padding: 14px; margin-bottom: 20px; font-size: 12px; color: #354A5E; }
+.demo-creds strong { display: block; margin-bottom: 6px; font-size: 13px; color: #0A6ED1; }
+.demo-creds code { background: white; padding: 2px 6px; border-radius: 3px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; border: 1px solid #e5e7eb; }
+</style>
+</head>
+<body>
+<div class="login-page">
+  <!-- Left Hero -->
+  <div class="login-left">
+    <div class="login-grid-bg"></div>
+    <div class="login-hero">
+      <div class="login-hero-logo">HR</div>
+      <h1>HRConnect Pro</h1>
+      <p>Enterprise Human Resource Management Platform for modern organizations</p>
+      <div class="login-features">
+        <div class="login-feature"><i class="fas fa-users"></i><span>Complete Employee Lifecycle Management</span></div>
+        <div class="login-feature"><i class="fas fa-calendar-check"></i><span>Smart Attendance with Teams Integration</span></div>
+        <div class="login-feature"><i class="fas fa-umbrella-beach"></i><span>Automated Leave Management System</span></div>
+        <div class="login-feature"><i class="fas fa-robot"></i><span>AI-Powered ATS Resume Screening</span></div>
+        <div class="login-feature"><i class="fas fa-chart-line"></i><span>Real-time HR Analytics & Reports</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Login Form -->
+  <div class="login-right">
+    <div class="login-form-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:32px;">
+        <div style="width:44px;height:44px;background:#0A6ED1;border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:20px;font-weight:900;">HR</div>
+        <div>
+          <div style="font-size:18px;font-weight:700;">HRConnect Pro</div>
+          <div style="font-size:11px;color:#9ca3af;">Enterprise Portal</div>
+        </div>
+      </div>
+
+      <h2 class="login-form-title">Welcome back</h2>
+      <p class="login-form-sub">Sign in to access your HR portal</p>
+
+      <div class="login-tabs">
+        <div class="login-tab active" onclick="switchTab('admin')"><i class="fas fa-shield-alt" style="margin-right:6px;"></i>Admin</div>
+        <div class="login-tab" onclick="switchTab('employee')"><i class="fas fa-user" style="margin-right:6px;"></i>Employee</div>
+      </div>
+
+      <div class="lockout-msg" id="lockout-msg"><i class="fas fa-lock" style="margin-right:6px;"></i><span id="lockout-text">Too many attempts. Try again in 30 seconds.</span></div>
+
+      <!-- Admin Login -->
+      <div id="admin-panel">
+        <div class="demo-creds">
+          <strong><i class="fas fa-info-circle"></i> Demo Credentials</strong>
+          Email: <code>admin@hrportal.com</code><br>
+          Password: <code>Admin@123</code>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="input-group">
+            <input type="email" id="admin-email" class="form-control" placeholder="admin@hrportal.com" value="admin@hrportal.com">
+            <span class="input-suffix"><i class="fas fa-envelope"></i></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-group">
+            <input type="password" id="admin-pass" class="form-control" placeholder="Enter password" value="Admin@123">
+            <span class="input-suffix" onclick="togglePass('admin-pass')"><i class="fas fa-eye" id="admin-eye"></i></span>
+          </div>
+          <div class="login-error" id="admin-error">Invalid credentials. <span id="admin-attempts"></span></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+          <a href="#" onclick="openForgot()" style="font-size:12px;color:#0A6ED1;text-decoration:none;">Forgot Password?</a>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="doAdminLogin()">
+          <i class="fas fa-sign-in-alt"></i> Sign In as Admin
+        </button>
+      </div>
+
+      <!-- Employee Login -->
+      <div id="employee-panel" class="hidden">
+        <div class="demo-creds">
+          <strong><i class="fas fa-info-circle"></i> Demo Credentials</strong>
+          Employee ID: <code>EMP-2024-0001</code><br>
+          Password (DOB): <code>1992-04-15</code>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Employee ID</label>
+          <div class="input-group">
+            <input type="text" id="emp-id" class="form-control" placeholder="EMP-2024-XXXX" value="EMP-2024-0001">
+            <span class="input-suffix"><i class="fas fa-id-card"></i></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password (Date of Birth)</label>
+          <div class="input-group">
+            <input type="password" id="emp-pass" class="form-control" placeholder="YYYY-MM-DD" value="1992-04-15">
+            <span class="input-suffix" onclick="togglePass('emp-pass')"><i class="fas fa-eye" id="emp-eye"></i></span>
+          </div>
+          <div class="login-error" id="emp-error">Invalid Employee ID or Date of Birth.</div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+          <a href="#" onclick="openForgot()" style="font-size:12px;color:#0A6ED1;text-decoration:none;">Need Help?</a>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="doEmpLogin()">
+          <i class="fas fa-sign-in-alt"></i> Sign In as Employee
+        </button>
+      </div>
+
+      <p style="text-align:center;font-size:11px;color:#9ca3af;margin-top:28px;">
+        Protected by enterprise-grade security &nbsp;·&nbsp; HRConnect Pro v2.0
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal-overlay hidden" id="forgot-modal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">Reset Password</div>
+      <button class="modal-close" onclick="document.getElementById('forgot-modal').classList.add('hidden')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#6b7280;margin-bottom:16px;">Enter your email address and we'll send you a password reset link.</p>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-control" placeholder="your@email.com" id="reset-email">
+      </div>
+      <div class="alert alert-info hidden" id="reset-success"><i class="fas fa-check-circle"></i> Reset link sent! Check your email.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('forgot-modal').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-primary" onclick="sendReset()"><i class="fas fa-paper-plane"></i> Send Reset Link</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+let adminAttempts = 0, empAttempts = 0, lockoutUntil = 0;
+
+function switchTab(tab) {
+  document.querySelectorAll('.login-tab').forEach((t,i) => t.classList.toggle('active', (tab==='admin'&&i===0)||(tab==='employee'&&i===1)));
+  document.getElementById('admin-panel').classList.toggle('hidden', tab !== 'admin');
+  document.getElementById('employee-panel').classList.toggle('hidden', tab !== 'employee');
+}
+
+function togglePass(id) {
+  const input = document.getElementById(id);
+  const eyeId = id === 'admin-pass' ? 'admin-eye' : 'emp-eye';
+  const eye = document.getElementById(eyeId);
+  if (input.type === 'password') { input.type = 'text'; eye.className = 'fas fa-eye-slash'; }
+  else { input.type = 'password'; eye.className = 'fas fa-eye'; }
+}
+
+function checkLockout() {
+  if (Date.now() < lockoutUntil) {
+    const secs = Math.ceil((lockoutUntil - Date.now()) / 1000);
+    document.getElementById('lockout-msg').style.display = 'block';
+    document.getElementById('lockout-text').textContent = `Too many failed attempts. Try again in ${secs} seconds.`;
+    return true;
+  }
+  document.getElementById('lockout-msg').style.display = 'none';
+  return false;
+}
+
+function doAdminLogin() {
+  if (checkLockout()) return;
+  const email = document.getElementById('admin-email').value.trim();
+  const pass = document.getElementById('admin-pass').value;
+  const errEl = document.getElementById('admin-error');
+  if (email === 'admin@hrportal.com' && pass === 'Admin@123') {
+    Auth.login('admin', { name: 'Admin User', email: email });
+    errEl.style.display = 'none';
+    showLoginSuccess('Admin');
+    setTimeout(() => window.location.href = 'admin/dashboard.html', 1000);
+  } else {
+    adminAttempts++;
+    errEl.style.display = 'block';
+    document.getElementById('admin-attempts').textContent = `Attempt ${adminAttempts}/3.`;
+    if (adminAttempts >= 3) { lockoutUntil = Date.now() + 30000; adminAttempts = 0; checkLockout(); }
+  }
+}
+
+function doEmpLogin() {
+  if (checkLockout()) return;
+  const empId = document.getElementById('emp-id').value.trim().toUpperCase();
+  const pass = document.getElementById('emp-pass').value.trim();
+  const errEl = document.getElementById('emp-error');
+  const employees = getEmployees();
+  const emp = employees.find(e => e.id === empId && e.dob === pass);
+  if (emp) {
+    Auth.login('employee', emp);
+    errEl.style.display = 'none';
+    showLoginSuccess(emp.name);
+    setTimeout(() => window.location.href = 'employee/dashboard.html', 1000);
+  } else {
+    empAttempts++;
+    errEl.style.display = 'block';
+    if (empAttempts >= 3) { lockoutUntil = Date.now() + 30000; empAttempts = 0; checkLockout(); }
+  }
+}
+
+function showLoginSuccess(name) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(10,110,209,0.95);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;font-family:IBM Plex Sans,sans-serif;';
+  overlay.innerHTML = `<div style="font-size:48px;margin-bottom:16px;">✓</div><div style="font-size:24px;font-weight:700;">Welcome, ${name}!</div><div style="font-size:14px;opacity:0.7;margin-top:8px;">Redirecting to your dashboard...</div>`;
+  document.body.appendChild(overlay);
+}
+
+function openForgot() { document.getElementById('forgot-modal').classList.remove('hidden'); }
+function sendReset() {
+  const email = document.getElementById('reset-email').value;
+  if (email) { document.getElementById('reset-success').classList.remove('hidden'); setTimeout(() => document.getElementById('forgot-modal').classList.add('hidden'), 2000); }
+}
+
+// Auth check
+const AuthModule = { login(r,u){sessionStorage.setItem('hr_session',JSON.stringify({role:r,user:u,loginTime:Date.now()}));} };
+const Auth = AuthModule;
+
+// Keyboard enter support
+document.addEventListener('keydown', e => { if (e.key === 'Enter') { if (!document.getElementById('admin-panel').classList.contains('hidden')) doAdminLogin(); else doEmpLogin(); } });
+</script>
+</body>
+</html>
